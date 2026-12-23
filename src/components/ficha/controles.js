@@ -51,7 +51,7 @@ export function CampoNumero({
       onBlur={confirmar}
       onKeyDown={teclas(valor)}
       onFocus={(e) => e.currentTarget.select()}
-      className={`${base} border-wi-line py-px text-center font-mono text-[13px] ${className}`}
+      className={`${base} border-wi-line min-h-11 text-center md:min-h-8 font-mono text-sm ${className}`}
     />
   );
 }
@@ -101,7 +101,7 @@ export function BotaoPasso({ onClick, desabilitado = false, rotulo, children }) 
       onClick={onClick}
       disabled={desabilitado}
       aria-label={rotulo}
-      className="h-[26px] w-[26px] shrink-0 border border-wi-ink font-mono leading-none text-wi-ink transition-colors hover:bg-wi-ink hover:text-wi-bone disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-wi-ink"
+      className="h-11 w-11 md:h-8 md:w-8 shrink-0 border border-wi-ink font-mono leading-none text-wi-ink transition-colors hover:bg-wi-ink hover:text-wi-bone disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-wi-ink"
     >
       {children}
     </button>

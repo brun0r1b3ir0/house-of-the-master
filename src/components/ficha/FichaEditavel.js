@@ -18,7 +18,7 @@ import TransicaoSangue from "./TransicaoSangue";
 import { useFichaAutosave } from "./useFichaAutosave";
 
 // Texto secundário da barra de cima: cinza normal, mais claro na aba da raça (fundo tingido).
-const textoSecundario = "font-mono text-[10.5px] uppercase tracking-[0.07em] text-wi-steel aba-raca:text-wi-fog";
+const textoSecundario = "font-mono text-xs uppercase tracking-rotulo text-wi-ash aba-raca:text-wi-fog";
 
 const TEXTO_STATUS = {
   salvo: "Salvo",
@@ -45,15 +45,21 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
   // Transição de sangue ao entrar na aba da raça: { x, y } = ponto da tela onde ela nasce.
   const [transicao, setTransicao] = useState(null);
 
+  // Troca a aba e volta ao topo: no celular o botão das abas acompanha a rolagem.
+  function mostrarAba(destino) {
+    setAba(destino);
+    window.scrollTo(0, 0);
+  }
+
   function trocarAba(destino, evento) {
     if (transicao) return; // ignora cliques enquanto o sangue ainda cobre a tela
     if (destino !== "raca" || abaAtual === "raca") {
-      setAba(destino);
+      mostrarAba(destino);
       return;
     }
     const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (semMovimento || !evento) {
-      setAba(destino);
+      mostrarAba(destino);
       return;
     }
     let x = evento.clientX;
@@ -74,14 +80,14 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
   );
 
   return (
-    <div className="grid gap-4" style={{ "--ac-t": acento.t, "--ac-p": acento.p }}>
+    <div className="grid gap-4" style={{ "--ac-t": acento.t, "--ac-p": acento.p, "--ac-l": acento.l }}>
       <AcentoDaPagina t={acento.t} p={acento.p} abaNome={abaAtual === "raca" ? NOMES_RACA[ficha.raca] : null} />
 
       {transicao && (
         <TransicaoSangue
           x={transicao.x}
           y={transicao.y}
-          onCobrir={() => setAba("raca")}
+          onCobrir={() => mostrarAba("raca")}
           onFim={() => setTransicao(null)}
         />
       )}
@@ -89,7 +95,7 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
       <div className="flex items-center justify-between gap-3">
         <Link
           href={`/campanhas/${campanhaId}/fichas`}
-          className={`${textoSecundario} hover:text-wi-bone aba-raca:hover:text-wi-bone`}
+          className={`${textoSecundario} inline-flex min-h-11 items-center hover:text-wi-bone aba-raca:hover:text-wi-bone`}
         >
           ← Fichas
         </Link>
@@ -100,7 +106,7 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
               aria-live="polite"
               className={
                 status === "erro"
-                  ? "font-mono text-[10.5px] uppercase tracking-[0.07em] text-wi-accent"
+                  ? "font-mono text-xs uppercase tracking-rotulo text-wi-alert"
                   : textoSecundario
               }
             >
@@ -110,24 +116,24 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
               campanhaId={campanhaId}
               fichaId={ficha.id}
               nome={ficha.nome}
-              className={`${textoSecundario} hover:text-wi-accent aba-raca:hover:text-wi-accent`}
+              className={`${textoSecundario} min-h-11 hover:text-wi-alert aba-raca:hover:text-wi-alert`}
             />
           </div>
         )}
       </div>
 
       {avisoMestre && (
-        <div className="bg-wi-blood px-3 py-2 text-center font-mono text-[11px] uppercase tracking-[0.05em] text-wi-bone">
+        <div className="bg-wi-blood px-3 py-2 text-center font-mono text-xs uppercase tracking-rotulo text-wi-bone">
           Visão de Mestre · somente leitura · alterações devem ser combinadas com o jogador
         </div>
       )}
 
       {editavel && ficha.estado.criacao && !ficha.estado.criacao.concluida && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border border-wi-accent px-3 py-2 text-sm text-wi-bone">
+        <div className="flex flex-wrap items-center justify-between gap-2 border border-wi-alert px-3 py-2 text-sm text-wi-bone">
           <span>Criação não concluída: atributos e perícias ainda não foram distribuídos.</span>
           <Link
             href={`/campanhas/${campanhaId}/fichas/${ficha.id}/criar`}
-            className="border border-wi-bone px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.05em] hover:bg-wi-bone hover:text-wi-ink"
+            className="border border-wi-bone min-h-11 inline-flex items-center px-3 font-mono text-xs uppercase tracking-rotulo hover:bg-wi-bone hover:text-wi-ink"
           >
             Continuar criação
           </Link>
@@ -136,18 +142,18 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
             fichaId={ficha.id}
             nome={ficha.nome}
             rotulo="Descartar"
-            className="border border-wi-steel px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.05em] text-wi-steel hover:border-wi-accent hover:text-wi-accent"
+            className="border border-wi-steel min-h-11 inline-flex items-center px-3 font-mono text-xs uppercase tracking-rotulo text-wi-ash hover:border-wi-alert hover:text-wi-alert"
           />
         </div>
       )}
 
       {erro && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 border border-wi-accent px-3 py-2 text-sm text-wi-accent">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 border border-wi-alert px-3 py-2 text-sm text-wi-alert">
           <span>{erro.mensagem} A ficha voltou ao último estado salvo.</span>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="border border-wi-accent px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.05em] hover:bg-wi-accent hover:text-wi-bone"
+            className="border border-wi-alert min-h-11 inline-flex items-center px-3 font-mono text-xs uppercase tracking-rotulo hover:bg-wi-alert hover:text-wi-ink"
           >
             Recarregar
           </button>
@@ -159,7 +165,7 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
       <CabecalhoFicha ficha={ficha} editavel={editavel} alterar={alterar} />
 
       {(calc.colapso?.ativo || calc.mumificado || calc.linhagemNaoImplementada) && (
-        <div className="border border-wi-accent px-3 py-2 text-sm text-wi-accent">
+        <div className="border border-wi-alert px-3 py-2 text-sm text-wi-alert">
           {calc.colapso?.ativo && <p>Colapso Mágico ativo.</p>}
           {calc.mumificado && <p>Mumificado: efeitos de Sangria aplicados.</p>}
           {calc.linhagemNaoImplementada && (

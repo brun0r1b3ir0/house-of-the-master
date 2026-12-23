@@ -4,6 +4,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Logo from "@/components/ui/Logo";
 import { signOut } from "next-auth/react";
 
 export default function FeedCampanhasPage() {
@@ -48,30 +49,25 @@ export default function FeedCampanhasPage() {
         {/* Header simples — marca à esquerda, ação de conta à direita */}
         <header className="flex items-center justify-between mb-12">
           <div className="flex items-center gap-2.5">
-            <svg width="20" height="20" viewBox="0 0 22 22" fill="none">
-              <rect x="1" y="1" width="20" height="20" stroke="#22221E" strokeWidth="1" />
-              <line x1="5" y1="7" x2="17" y2="7" stroke="#7A2E27" strokeWidth="1" />
-              <line x1="5" y1="11" x2="14" y2="11" stroke="#C9C0A4" strokeWidth="1" />
-              <line x1="5" y1="15" x2="17" y2="15" stroke="#C9C0A4" strokeWidth="1" />
-            </svg>
-            <span className="font-display font-semibold text-sm tracking-wide text-ink">
+            <Logo />
+            <span className="font-display font-semibold text-sm tracking-titulo text-ink">
               House of the Master
             </span>
           </div>
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}
-            className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint hover:text-ink transition-colors"
+            className="min-h-11 px-2 -mr-2 font-mono text-xs uppercase tracking-rotulo text-ink-faint hover:text-ink transition-colors"
           >
             Sair
           </button>
         </header>
 
         {carregando ? (
-          <p className="font-mono text-[12px] text-ink-faint text-center py-16">
+          <p role="status" className="font-mono text-xs text-ink-faint text-center py-16">
             Carregando...
           </p>
         ) : erro ? (
-          <p className="font-mono text-[12px] text-wax text-center py-16">
+          <p role="alert" className="font-body text-sm text-wax text-center py-16">
             {erro}
           </p>
         ) : temCampanhas ? (
@@ -90,16 +86,16 @@ function FeedComCampanhas({ campanhas }) {
     <div>
       <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-wax mb-2">
+          <p className="font-mono text-xs uppercase tracking-rotulo text-wax mb-2">
             Feed de campanhas
           </p>
-          <h1 className="font-display text-3xl font-semibold text-ink">
+          <h1 className="font-display text-2xl font-semibold text-ink">
             Suas campanhas
           </h1>
         </div>
         <Link
           href="/campanhas/entrar"
-          className="font-mono text-xs uppercase tracking-wide border border-ink text-ink px-5 py-2.5 hover:bg-ink hover:text-sheet transition-colors"
+          className="font-mono text-xs uppercase tracking-titulo border border-ink text-ink px-5 min-h-11 inline-flex items-center hover:bg-ink hover:text-sheet transition-colors"
         >
           Entrar em campanha
         </Link>
@@ -115,8 +111,8 @@ function FeedComCampanhas({ campanhas }) {
           href="/campanhas/nova"
           className="bg-sheet border border-dashed border-paper-line p-6 flex flex-col items-center justify-center gap-2 text-center hover:border-wax transition-colors min-h-40"
         >
-          <span className="font-display text-2xl text-ink-faint">+</span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint">
+          <span className="font-display text-xl text-ink-faint">+</span>
+          <span className="font-mono text-xs uppercase tracking-rotulo text-ink-faint">
             Criar nova campanha
           </span>
         </Link>
@@ -148,29 +144,29 @@ function CampanhaCard({ campanha }) {
         href={`/campanhas/${campanha.id}/${rotaPapel}`}
         className="block p-6 flex-1"
       >
-        <p className="font-mono text-[10px] uppercase tracking-widest text-ink-faint mb-2">
+        <p className="font-mono text-xs uppercase tracking-rotulo text-ink-faint mb-2">
           Campanha
         </p>
         <h3 className="font-display text-lg font-semibold text-ink mb-4">
           {campanha.titulo}
         </h3>
 
-        <div className="flex justify-between items-end border-b border-paper-line py-2 font-mono text-xs text-ink-faint">
+        <div className="flex justify-between gap-4 items-end border-b border-paper-line py-2 font-mono text-xs text-ink-faint">
           <span>seu papel</span>
-          <span className="font-body text-[15px] text-ink capitalize">
+          <span className="font-body text-base text-ink capitalize">
             {campanha.papel}
           </span>
         </div>
-        <div className="flex justify-between items-end border-b border-paper-line py-2 font-mono text-xs text-ink-faint">
+        <div className="flex justify-between gap-4 items-end border-b border-paper-line py-2 font-mono text-xs text-ink-faint">
           <span>jogadores</span>
-          <span className="font-body text-[15px] text-ink">
+          <span className="font-body text-base text-ink text-right">
             {campanha.jogadores}
             {campanha.maxJogadores ? ` / ${campanha.maxJogadores}` : ""}
           </span>
         </div>
-        <div className="flex justify-between items-end py-2 font-mono text-xs text-ink-faint">
+        <div className="flex justify-between gap-4 items-end py-2 font-mono text-xs text-ink-faint">
           <span>sistema</span>
-          <span className="font-body text-[15px] text-ink">
+          <span className="font-body text-base text-ink text-right">
             {campanha.sistema}
           </span>
         </div>
@@ -180,17 +176,17 @@ function CampanhaCard({ campanha }) {
       {campanha.codigoConvite && (
         <div className="border-t border-dashed border-paper-line px-6 py-3 flex items-center justify-between gap-3">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-ink-faint">
+            <p className="font-mono text-xs uppercase tracking-rotulo text-ink-faint">
               Código de convite
             </p>
-            <p className="font-mono text-[15px] text-ink tracking-wide">
+            <p className="font-mono text-base text-ink tracking-titulo">
               {campanha.codigoConvite}
             </p>
           </div>
           <button
             type="button"
             onClick={copiarCodigo}
-            className="font-mono text-[11px] uppercase tracking-[0.08em] border border-paper-line text-ink-soft px-3 py-2 hover:border-ink hover:text-ink transition-colors whitespace-nowrap"
+            className="font-mono text-xs uppercase tracking-rotulo border border-paper-line text-ink-soft px-3 min-h-11 hover:border-ink hover:text-ink transition-colors whitespace-nowrap"
           >
             {copiado ? "Copiado" : "Copiar"}
           </button>
@@ -204,19 +200,19 @@ function CampanhaCard({ campanha }) {
 function FeedOnboarding() {
   return (
     <div className="flex flex-col items-center text-center py-16">
-      <svg width="70" height="90" viewBox="0 0 70 90" fill="none" className="mb-8">
-        <rect x="1" y="1" width="68" height="88" stroke="#8E8974" strokeWidth="1" strokeDasharray="3 3" />
-        <line x1="12" y1="20" x2="58" y2="20" stroke="#C9C0A4" strokeWidth="1" />
-        <line x1="12" y1="32" x2="58" y2="32" stroke="#C9C0A4" strokeWidth="1" />
-        <line x1="12" y1="44" x2="46" y2="44" stroke="#C9C0A4" strokeWidth="1" />
-        <line x1="12" y1="62" x2="58" y2="62" stroke="#C9C0A4" strokeWidth="1" />
-        <line x1="12" y1="74" x2="58" y2="74" stroke="#C9C0A4" strokeWidth="1" />
+      <svg width="70" height="90" viewBox="0 0 70 90" fill="none" aria-hidden="true" className="mb-8">
+        <rect x="1" y="1" width="68" height="88" className="stroke-ink-faint" strokeWidth="1" strokeDasharray="3 3" />
+        <line x1="12" y1="20" x2="58" y2="20" className="stroke-paper-line" strokeWidth="1" />
+        <line x1="12" y1="32" x2="58" y2="32" className="stroke-paper-line" strokeWidth="1" />
+        <line x1="12" y1="44" x2="46" y2="44" className="stroke-paper-line" strokeWidth="1" />
+        <line x1="12" y1="62" x2="58" y2="62" className="stroke-paper-line" strokeWidth="1" />
+        <line x1="12" y1="74" x2="58" y2="74" className="stroke-paper-line" strokeWidth="1" />
       </svg>
 
-      <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-wax mb-3">
+      <p className="font-mono text-xs uppercase tracking-rotulo text-wax mb-3">
         Primeiro acesso
       </p>
-      <h1 className="font-display text-3xl font-semibold text-ink mb-3">
+      <h1 className="font-display text-2xl font-semibold text-ink mb-3">
         Nenhuma campanha ainda
       </h1>
       <p className="font-body text-ink-soft max-w-sm mb-10">
@@ -227,13 +223,13 @@ function FeedOnboarding() {
       <div className="flex gap-4 flex-wrap justify-center">
         <Link
           href="/campanhas/nova"
-          className="font-mono text-xs uppercase tracking-wide bg-wax text-sheet px-6 py-3.5 hover:bg-[#611f19] transition-colors"
+          className="font-mono text-xs uppercase tracking-titulo bg-wax text-sheet px-6 py-3.5 hover:bg-wax-deep transition-colors"
         >
           Criar campanha
         </Link>
         <Link
           href="/campanhas/entrar"
-          className="font-mono text-xs uppercase tracking-wide border border-ink text-ink px-6 py-3.5 hover:bg-ink hover:text-sheet transition-colors"
+          className="font-mono text-xs uppercase tracking-titulo border border-ink text-ink px-6 py-3.5 hover:bg-ink hover:text-sheet transition-colors"
         >
           Entrar em campanha
         </Link>

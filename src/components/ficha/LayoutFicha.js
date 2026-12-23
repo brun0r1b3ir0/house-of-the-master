@@ -48,7 +48,7 @@ export default function LayoutFicha({ principal, condicoes }) {
         className={
           "order-first border border-black bg-wi-paper text-wi-ink " +
           "[scrollbar-color:var(--ac-p)_transparent] [scrollbar-width:thin] " +
-          "lg:order-none lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto " +
+          "lg:order-none lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto " +
           (recolhido ? "p-4 lg:overflow-hidden lg:px-0 lg:py-2.5" : "p-4")
         }
       >
@@ -58,7 +58,7 @@ export default function LayoutFicha({ principal, condicoes }) {
             (recolhido ? "lg:justify-center" : "mb-2.5")
           }
         >
-          <h3 className={"font-wi-display text-[21px] font-normal tracking-wide " + (recolhido ? "lg:hidden" : "")}>
+          <h3 className={"font-wi-display text-lg font-normal tracking-titulo " + (recolhido ? "lg:hidden" : "")}>
             Condições
           </h3>
           <button
@@ -67,7 +67,7 @@ export default function LayoutFicha({ principal, condicoes }) {
             aria-expanded={!recolhido}
             aria-controls="painel-condicoes"
             title={recolhido ? "Expandir condições" : "Recolher condições"}
-            className="h-[26px] w-[26px] shrink-0 border border-wi-ink font-mono text-[15px] leading-none transition-colors hover:bg-wi-ink hover:text-wi-bone"
+            className="h-11 w-11 md:h-8 md:w-8 shrink-0 border border-wi-ink font-mono text-base leading-none transition-colors hover:bg-wi-ink hover:text-wi-bone"
           >
             {recolhido ? "+" : "−"}
           </button>
@@ -76,7 +76,7 @@ export default function LayoutFicha({ principal, condicoes }) {
         {recolhido && (
           <div
             aria-hidden="true"
-            className="mx-auto mt-1.5 hidden font-wi-display text-[21px] tracking-[0.08em] [writing-mode:vertical-rl] lg:block"
+            className="mx-auto mt-1.5 hidden font-wi-display text-lg tracking-rotulo [writing-mode:vertical-rl] lg:block"
           >
             Condições
           </div>

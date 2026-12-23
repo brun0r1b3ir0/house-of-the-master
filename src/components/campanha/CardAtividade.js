@@ -5,12 +5,12 @@ export default function CardAtividade() {
     <Card
       titulo="Atividade recente"
       acao={
-        <span className="font-mono text-[10.5px] uppercase tracking-[0.07em] text-wi-steel">
+        <span className="font-mono text-xs uppercase tracking-rotulo text-wi-graphite">
           log de fichas
         </span>
       }
     >
-      <p className="py-1 italic text-wi-steel">Nenhuma alteração registrada ainda.</p>
+      <p className="py-1 italic text-wi-graphite">Nenhuma alteração registrada ainda.</p>
     </Card>
   );
 }

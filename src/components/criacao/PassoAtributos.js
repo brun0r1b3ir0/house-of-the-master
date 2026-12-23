@@ -24,7 +24,7 @@ export default function PassoAtributos({ atributos, onChange, raca }) {
 
   return (
     <Card titulo="Atributos">
-      <p className="mb-3 text-sm text-wi-steel">
+      <p className="mb-3 text-sm text-wi-graphite">
         Distribua {total} pontos entre os {livres.length} atributos{livres.length < ATRIBUTOS.length && " livres"}.
         Cada um começa em {CRIACAO.MIN_ATRIBUTO} e pode chegar a {CRIACAO.MAX_ATRIBUTO_INICIAL}.
         {raca === "VAMPIRO" && " FOR e DES do Vampiro são fixos em 120."} Os bônus da raça entram depois.
@@ -36,17 +36,17 @@ export default function PassoAtributos({ atributos, onChange, raca }) {
         }`}
         aria-live="polite"
       >
-        <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-wi-steel">Pontos restantes</span>
-        <b className={`font-mono text-2xl ${restante < 0 ? "text-wi-blood" : ok ? "text-[var(--ac-p)]" : ""}`}>
+        <span className="font-mono text-xs uppercase tracking-rotulo text-wi-graphite">Pontos restantes</span>
+        <b className={`font-mono text-xl ${restante < 0 ? "text-wi-blood" : ok ? "text-[var(--ac-p)]" : ""}`}>
           {restante}
         </b>
       </div>
 
       {ATRIBUTOS.map((k) => {
         const nome = (
-          <span className="w-28 shrink-0 text-[15px]">
+          <span className="min-w-0 flex-1 text-base leading-tight sm:w-36 sm:flex-none">
             <b className="font-medium">{k}</b>{" "}
-            <small className="font-mono text-[10px] text-wi-steel">{NOMES_ATRIBUTOS[k]}</small>
+            <small className="block truncate font-mono sm:inline text-xs text-wi-graphite">{NOMES_ATRIBUTOS[k]}</small>
           </span>
         );
 
@@ -54,10 +54,10 @@ export default function PassoAtributos({ atributos, onChange, raca }) {
           return (
             <div key={k} className="flex items-center gap-2 border-b border-wi-line py-1.5">
               {nome}
-              <small className="min-w-0 flex-1 font-mono text-[10px] uppercase tracking-[0.06em] text-wi-steel">
+              <small className="min-w-0 flex-1 font-mono text-xs uppercase tracking-rotulo text-wi-graphite">
                 Valor não alterável · Vampiros
               </small>
-              <b className="w-10 text-center font-mono text-[13px] text-[var(--ac-p)]">{fixos[k]}</b>
+              <b className="w-10 text-center font-mono text-sm text-[var(--ac-p)]">{fixos[k]}</b>
             </div>
           );
         }
@@ -67,7 +67,7 @@ export default function PassoAtributos({ atributos, onChange, raca }) {
         return (
           <div key={k} className="flex items-center gap-2 border-b border-wi-line py-1.5">
             {nome}
-            <div className="relative h-1.5 min-w-0 flex-1 bg-wi-line" aria-hidden="true">
+            <div className="relative hidden h-1.5 min-w-0 flex-1 sm:block bg-wi-line" aria-hidden="true">
               <div
                 className="absolute inset-y-0 left-0 bg-[var(--ac-p)]"
                 style={{ width: `${(valor / CRIACAO.MAX_ATRIBUTO_INICIAL) * 100}%` }}

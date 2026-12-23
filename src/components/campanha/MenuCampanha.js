@@ -3,53 +3,54 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const base = "px-3.5 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.07em] whitespace-nowrap";
+const base = "flex min-h-11 items-center border-l-2 px-3.5 font-mono text-xs uppercase tracking-rotulo whitespace-nowrap";
 
 // Item ativo = a rota atual é a do item ou está dentro dela.
 function estaAtivo(pathname, href) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+// Itens do menu da campanha. Usados no menu lateral (PC) e na gaveta (celular).
+// `aoEscolher`: a gaveta fecha quando um link é tocado.
 // `aba-raca:` (variante do globals.css) clareia o menu quando a aba da raça da ficha está
 // aberta, porque o fundo tingido derruba o contraste do cinza normal.
-export default function MenuCampanha({ itens }) {
+export function ItensMenu({ itens, aoEscolher }) {
   const pathname = usePathname();
 
-  return (
-    <nav
-      aria-label="Navegação da campanha"
-      className="flex overflow-x-auto border-b border-wi-deep md:sticky md:top-20 md:flex-col md:overflow-visible md:border-b-0 md:border-l"
-    >
-      {itens.map((item) => {
-        if (!item.href) {
-          return (
-            <span
-              key={item.rotulo}
-              aria-disabled="true"
-              className={`${base} flex items-center justify-between gap-2 text-wi-steel opacity-45 aba-raca:text-wi-ash aba-raca:opacity-100`}
-            >
-              {item.rotulo}
-              <em className="border border-wi-deep px-1.5 py-px text-[9px] not-italic">em breve</em>
-            </span>
-          );
-        }
+  return itens.map((item) => {
+    if (!item.href) {
+      return (
+        <span key={item.rotulo} aria-disabled="true" className={`${base} justify-between gap-2 border-transparent text-wi-ash`}>
+          {item.rotulo}
+          <em className="border border-wi-steel/60 px-1.5 py-px text-xs not-italic">em breve</em>
+        </span>
+      );
+    }
 
-        const ativo = estaAtivo(pathname, item.href);
-        return (
-          <Link
-            key={item.rotulo}
-            href={item.href}
-            aria-current={ativo ? "page" : undefined}
-            className={`${base} border-b-2 md:-ml-px md:border-b-0 md:border-l-2 ${
-              ativo
-                ? "border-wi-accent text-wi-bone"
-                : "border-transparent text-wi-steel hover:text-wi-bone aba-raca:text-wi-fog aba-raca:hover:text-wi-bone"
-            }`}
-          >
-            {item.rotulo}
-          </Link>
-        );
-      })}
+    const ativo = estaAtivo(pathname, item.href);
+    return (
+      <Link
+        key={item.rotulo}
+        href={item.href}
+        onClick={aoEscolher}
+        aria-current={ativo ? "page" : undefined}
+        className={`${base} ${
+          ativo
+            ? "border-wi-accent text-wi-bone"
+            : "border-transparent text-wi-ash hover:text-wi-bone aba-raca:text-wi-fog aba-raca:hover:text-wi-bone"
+        }`}
+      >
+        {item.rotulo}
+      </Link>
+    );
+  });
+}
+
+// Menu lateral fixo do PC. No celular ele não aparece: quem mostra os itens é a GavetaCampanha.
+export default function MenuCampanha({ itens }) {
+  return (
+    <nav aria-label="Navegação da campanha" className="hidden border-l border-wi-deep md:sticky md:top-20 md:flex md:flex-col md:[&>*]:-ml-px">
+      <ItensMenu itens={itens} />
     </nav>
   );
 }

@@ -23,12 +23,12 @@ export default function PassoRevisao({ identidade, atributos, profissao, ganhos,
       </Card>
 
       <Card titulo="Identidade">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
-          <dt className="font-mono text-[10.5px] uppercase text-wi-steel">Nome</dt>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-base">
+          <dt className="font-mono text-xs uppercase text-wi-graphite">Nome</dt>
           <dd>{identidade.nome}</dd>
-          <dt className="font-mono text-[10.5px] uppercase text-wi-steel">Ocupação</dt>
+          <dt className="font-mono text-xs uppercase text-wi-graphite">Ocupação</dt>
           <dd>{identidade.ocupacao || "—"}</dd>
-          <dt className="font-mono text-[10.5px] uppercase text-wi-steel">Raça</dt>
+          <dt className="font-mono text-xs uppercase text-wi-graphite">Raça</dt>
           <dd>{rotuloRaca(identidade.raca)}</dd>
         </dl>
       </Card>
@@ -47,7 +47,7 @@ export default function PassoRevisao({ identidade, atributos, profissao, ganhos,
       </Card>
 
       <Card titulo="Profissão">
-        <p className="mb-2 font-mono text-[13px]">
+        <p className="mb-2 font-mono text-sm">
           {profissao.principal} {naConta(profissao.principal)} × 2 + {profissao.secundario}{" "}
           {naConta(profissao.secundario)} × 2 ={" "}
           <b className="text-[var(--ac-p)]">
@@ -59,7 +59,7 @@ export default function PassoRevisao({ identidade, atributos, profissao, ganhos,
       </Card>
 
       <Card titulo="Perícias com pontos">
-        <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-wi-steel">
+        <div className="font-mono text-xs uppercase tracking-rotulo text-wi-graphite">
           <div className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-x-3 border-b border-wi-ink pb-1">
             <span>Perícia</span>
             <span className="w-8 text-right">Ini</span>
@@ -73,16 +73,16 @@ export default function PassoRevisao({ identidade, atributos, profissao, ganhos,
           const p = ganhos.profissao[nome] ?? 0;
           const i = ganhos.interesse[nome] ?? 0;
           return (
-            <div key={nome} className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-x-3 border-b border-wi-line py-1 text-[15px]">
+            <div key={nome} className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-x-3 border-b border-wi-line py-1 text-base">
               <span>{nome}</span>
-              <span className="w-8 text-right font-mono text-sm text-wi-steel">{ini}</span>
+              <span className="w-8 text-right font-mono text-sm text-wi-graphite">{ini}</span>
               <span className="w-8 text-right font-mono text-sm">{p || "·"}</span>
               <span className="w-8 text-right font-mono text-sm">{i || "·"}</span>
               <b className="w-9 text-right font-mono text-sm text-[var(--ac-p)]">{ini + p + i}</b>
             </div>
           );
         })}
-        {nomes.length === 0 && <p className="text-sm italic text-wi-steel">Nenhum ponto distribuído.</p>}
+        {nomes.length === 0 && <p className="text-sm italic text-wi-graphite">Nenhum ponto distribuído.</p>}
       </Card>
     </div>
   );

@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Logo from "@/components/ui/Logo";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 
@@ -79,24 +80,19 @@ export default function RegistroPage() {
         <Link
           href="/"
           aria-label="Voltar à página inicial"
-          className="flex items-center gap-2.5 justify-center mb-10 w-fit mx-auto"
+          className="flex min-h-11 items-center gap-2.5 justify-center mb-8 w-fit mx-auto"
         >
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-            <rect x="1" y="1" width="20" height="20" stroke="#22221E" strokeWidth="1" />
-            <line x1="5" y1="7" x2="17" y2="7" stroke="#7A2E27" strokeWidth="1" />
-            <line x1="5" y1="11" x2="14" y2="11" stroke="#C9C0A4" strokeWidth="1" />
-            <line x1="5" y1="15" x2="17" y2="15" stroke="#C9C0A4" strokeWidth="1" />
-          </svg>
-          <span className="font-display font-semibold text-sm tracking-wide text-ink">
+          <Logo />
+          <span className="font-display font-semibold text-sm tracking-titulo text-ink">
             House of the Master
           </span>
         </Link>
 
         <div className="bg-sheet border border-paper-line p-8 sm:p-10">
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-wax mb-3">
+          <p className="font-mono text-xs uppercase tracking-rotulo text-wax mb-3">
             Nova conta
           </p>
-          <h1 className="font-display text-3xl font-semibold text-ink mb-2">
+          <h1 className="font-display text-2xl font-semibold text-ink mb-2">
             Criar conta
           </h1>
           <p className="font-body text-sm text-ink-soft mb-8">
@@ -108,7 +104,7 @@ export default function RegistroPage() {
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="nome"
-                className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint"
+                className="font-mono text-xs uppercase tracking-rotulo text-ink-faint"
               >
                 Nome
               </label>
@@ -118,14 +114,14 @@ export default function RegistroPage() {
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
                 placeholder="Seu nome"
-                className="bg-transparent border-b border-paper-line pb-2 font-body text-[15px] text-ink placeholder:text-ink-faint outline-none focus:border-wax transition-colors"
+                className="bg-transparent border-b border-paper-line min-h-11 py-2 font-body text-base text-ink placeholder:text-ink-faint outline-none focus:border-wax transition-colors"
               />
             </div>
 
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="email"
-                className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint"
+                className="font-mono text-xs uppercase tracking-rotulo text-ink-faint"
               >
                 Email
               </label>
@@ -135,14 +131,14 @@ export default function RegistroPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="voce@exemplo.com"
-                className="bg-transparent border-b border-paper-line pb-2 font-body text-[15px] text-ink placeholder:text-ink-faint outline-none focus:border-wax transition-colors"
+                className="bg-transparent border-b border-paper-line min-h-11 py-2 font-body text-base text-ink placeholder:text-ink-faint outline-none focus:border-wax transition-colors"
               />
             </div>
 
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="senha"
-                className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint"
+                className="font-mono text-xs uppercase tracking-rotulo text-ink-faint"
               >
                 Senha
               </label>
@@ -152,14 +148,14 @@ export default function RegistroPage() {
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
                 placeholder="mínimo 8 caracteres"
-                className="bg-transparent border-b border-paper-line pb-2 font-body text-[15px] text-ink placeholder:text-ink-faint outline-none focus:border-wax transition-colors"
+                className="bg-transparent border-b border-paper-line min-h-11 py-2 font-body text-base text-ink placeholder:text-ink-faint outline-none focus:border-wax transition-colors"
               />
             </div>
 
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="confirmarSenha"
-                className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint"
+                className="font-mono text-xs uppercase tracking-rotulo text-ink-faint"
               >
                 Confirmar senha
               </label>
@@ -169,12 +165,12 @@ export default function RegistroPage() {
                 value={confirmarSenha}
                 onChange={(e) => setConfirmarSenha(e.target.value)}
                 placeholder="••••••••"
-                className="bg-transparent border-b border-paper-line pb-2 font-body text-[15px] text-ink placeholder:text-ink-faint outline-none focus:border-wax transition-colors"
+                className="bg-transparent border-b border-paper-line min-h-11 py-2 font-body text-base text-ink placeholder:text-ink-faint outline-none focus:border-wax transition-colors"
               />
             </div>
 
             {erro && (
-              <p className="font-mono text-[12px] text-wax">
+              <p role="alert" className="font-body text-sm text-wax">
                 {erro}
               </p>
             )}
@@ -182,7 +178,7 @@ export default function RegistroPage() {
             <button
               type="submit"
               disabled={carregando}
-              className="font-mono text-xs uppercase tracking-wide bg-wax text-sheet px-6 py-3.5 mt-2 hover:bg-[#611f19] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              className="font-mono text-xs uppercase tracking-titulo bg-wax text-sheet px-6 py-3.5 mt-2 hover:bg-wax-deep transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {carregando ? "Criando conta..." : "Criar conta"}
             </button>
@@ -198,7 +194,7 @@ export default function RegistroPage() {
 
         <Link
           href="/"
-          className="block w-fit mx-auto font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint hover:text-ink transition-colors mt-8"
+          className="flex w-fit mx-auto font-mono text-xs uppercase tracking-rotulo text-ink-faint hover:text-ink transition-colors mt-5 min-h-11 items-center"
         >
           Voltar ao início
         </Link>

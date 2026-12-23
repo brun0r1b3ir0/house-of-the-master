@@ -160,22 +160,24 @@ export default function AssistenteCriacao({ ficha, campanhaId, sistema, voltarPa
   }
 
   return (
-    <div className="mx-auto max-w-xl space-y-4 p-4 text-wi-bone">
+    <div className="mx-auto max-w-xl space-y-4 sm:p-4 text-wi-bone">
       <header>
-        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-wi-steel">Criação de personagem</p>
-        <h1 className="font-wi-display text-2xl">{salva.nome || "Novo personagem"}</h1>
+        <p className="font-mono text-xs uppercase tracking-rotulo text-wi-ash">Criação de personagem</p>
+        <h1 className="font-wi-display text-xl">{salva.nome || "Novo personagem"}</h1>
       </header>
 
-      <ol className="flex gap-1 font-mono text-[10px] uppercase tracking-[0.04em] sm:text-[11px]">
+      <ol className="flex gap-1 font-mono text-xs uppercase tracking-rotulo sm:text-xs">
         {PASSOS.map((p, i) => (
           <li
             key={p.id}
             aria-current={i === passo ? "step" : undefined}
             className={`flex-1 border-t-2 pt-1 ${
-              i === passo ? "border-[var(--ac-t)] text-wi-bone" : i < passo ? "border-wi-steel text-wi-steel" : "border-wi-deep text-wi-steel"
+              i === passo ? "border-[var(--ac-t)] text-wi-bone" : i < passo ? "border-wi-steel text-wi-ash" : "border-wi-deep text-wi-ash"
             }`}
           >
-            {i + 1}. {p.nome}
+            {i + 1}
+            {/* No celular só o passo atual mostra o nome; os outros ficam para leitor de tela. */}
+            <span className={i === passo ? "" : "sr-only sm:not-sr-only"}>. {p.nome}</span>
           </li>
         ))}
       </ol>
@@ -197,18 +199,18 @@ export default function AssistenteCriacao({ ficha, campanhaId, sistema, voltarPa
       )}
 
       {erro && (
-        <p role="alert" className="border border-wi-accent px-3 py-2 text-sm text-wi-accent">
+        <p role="alert" className="border border-wi-alert px-3 py-2 text-sm text-wi-alert">
           {erro}
         </p>
       )}
 
       <footer className="flex items-center justify-between">
         {passo === 0 ? (
-          <Link href={voltarPara} className="font-mono text-xs uppercase text-wi-steel hover:text-wi-bone">
+          <Link href={voltarPara} className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-rotulo text-wi-ash hover:text-wi-bone">
             Cancelar
           </Link>
         ) : (
-          <button type="button" onClick={() => setPasso(passo - 1)} className="font-mono text-xs uppercase text-wi-steel hover:text-wi-bone">
+          <button type="button" onClick={() => setPasso(passo - 1)} className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-rotulo text-wi-ash hover:text-wi-bone">
             Voltar
           </button>
         )}
@@ -217,7 +219,7 @@ export default function AssistenteCriacao({ ficha, campanhaId, sistema, voltarPa
             type="button"
             disabled={salvando}
             onClick={concluir}
-            className="border border-wi-blood bg-wi-blood px-4 py-2 font-mono text-xs uppercase text-wi-bone transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-55"
+            className="border border-wi-blood bg-wi-blood min-h-11 px-4 font-mono text-xs uppercase text-wi-bone transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-55"
           >
             {salvando ? "Concluindo..." : "Concluir criação"}
           </button>
@@ -226,7 +228,7 @@ export default function AssistenteCriacao({ ficha, campanhaId, sistema, voltarPa
             type="button"
             disabled={!valido || salvando}
             onClick={avancar}
-            className="border border-wi-bone px-4 py-2 font-mono text-xs uppercase text-wi-bone transition-colors hover:bg-wi-bone hover:text-wi-ink disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-wi-bone"
+            className="border border-wi-bone min-h-11 px-4 font-mono text-xs uppercase text-wi-bone transition-colors hover:bg-wi-bone hover:text-wi-ink disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-wi-bone"
           >
             {salvando ? "Salvando..." : "Próximo"}
           </button>

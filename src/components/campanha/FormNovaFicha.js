@@ -3,16 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { RACAS } from "@/lib/fichas";
-
-const rotulo = "font-mono text-[10.5px] uppercase tracking-[0.07em] text-wi-steel";
-const campo =
-  "mt-1 w-full border-0 border-b border-wi-ink/40 bg-transparent py-2 text-wi-ink " +
-  "placeholder:text-wi-steel outline-none focus:border-wi-accent rounded-none";
-
-const seta =
-  "cursor-pointer appearance-none pr-6 bg-no-repeat bg-[length:10px_6px] bg-[position:right_2px_center] " +
-  "bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2210%22 height=%226%22 viewBox=%220 0 10 6%22><path d=%22M1 1l4 4 4-4%22 fill=%22none%22 stroke=%22%23121110%22 stroke-width=%221.5%22/></svg>')]";
+import Seletor from "@/components/ui/Seletor";
+import { RACAS_COM_COR } from "@/lib/ficha-visual";
+import { campo, campoNome, rotulo } from "@/components/criacao/estilos";
 
 export default function FormNovaFicha({ campanhaId, tipo }) {
   const router = useRouter();
@@ -68,7 +61,7 @@ export default function FormNovaFicha({ campanhaId, tipo }) {
 
   return (
     <form onSubmit={enviar} className="grid max-w-xl gap-5" noValidate>
-      <p className="text-sm text-wi-steel">
+      <p className="text-sm text-wi-graphite">
         Você está criando um <b className="text-wi-ink">{tipo}</b>
         {tipo === "NPC" ? " (personagem do Mestre)." : " (seu personagem)."}
       </p>
@@ -80,7 +73,7 @@ export default function FormNovaFicha({ campanhaId, tipo }) {
           onChange={(e) => setNome(e.target.value)}
           maxLength={120}
           autoFocus
-          className={campo}
+          className={campoNome}
           placeholder="Como o personagem se chama"
         />
       </label>
@@ -96,16 +89,9 @@ export default function FormNovaFicha({ campanhaId, tipo }) {
         />
       </label>
 
-      <label className="block">
-        <span className={rotulo}>Raça</span>
-        <select value={raca} onChange={(e) => setRaca(e.target.value)} className={`${campo} ${seta}`}>
-          {RACAS.map((r) => (
-            <option key={r.valor} value={r.valor}>
-              {r.rotulo}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div>
+          <Seletor rotulo="Raça" valor={raca} opcoes={RACAS_COM_COR} onEscolher={setRaca} />
+      </div>
 
       {erro && (
         <p role="alert" className="border border-wi-accent px-3 py-2 text-sm text-wi-accent">
@@ -116,14 +102,14 @@ export default function FormNovaFicha({ campanhaId, tipo }) {
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Link
           href={`/campanhas/${campanhaId}/fichas`}
-          className="border border-wi-ink px-3.5 py-2 text-center font-mono text-[11px] uppercase tracking-[0.05em] text-wi-ink transition-colors hover:bg-wi-ink hover:text-wi-bone"
+          className="border border-wi-ink inline-flex min-h-11 items-center justify-center px-3.5 font-mono text-xs uppercase tracking-rotulo text-wi-ink transition-colors hover:bg-wi-ink hover:text-wi-bone"
         >
           Cancelar
         </Link>
         <button
           type="submit"
           disabled={enviando}
-          className="border border-wi-blood bg-wi-blood px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.05em] text-wi-bone transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-55"
+          className="border border-wi-blood bg-wi-blood min-h-11 px-3.5 font-mono text-xs uppercase tracking-rotulo text-wi-bone transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-55"
         >
           {enviando ? "Criando..." : "Criar ficha"}
         </button>

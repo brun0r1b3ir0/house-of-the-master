@@ -20,14 +20,14 @@ function Barra({ chave, sigla, nome, atual = 0, max = 0, editavel, alterar }) {
       <div className="flex items-center gap-1.5">
         <span className="flex-1">
           <b className="font-medium">{sigla}</b>{" "}
-          <small className="font-mono text-[10px] text-wi-steel">{nome}</small>
+          <small className="font-mono text-xs text-wi-graphite">{nome}</small>
         </span>
         {editavel && (
           <BotaoPasso rotulo={`Diminuir ${sigla}`} onClick={() => mudar(atual - 1)} desabilitado={atual <= 0}>
             −
           </BotaoPasso>
         )}
-        <span className="flex min-w-[78px] items-center justify-center font-mono text-[13px]">
+        <span className="flex min-w-[78px] items-center justify-center font-mono text-sm">
           {editavel ? (
             <CampoNumero
               valor={atual}
@@ -40,7 +40,7 @@ function Barra({ chave, sigla, nome, atual = 0, max = 0, editavel, alterar }) {
           ) : (
             atual
           )}
-          <span className="ml-1 text-wi-steel">/ {max}</span>
+          <span className="ml-1 text-wi-graphite">/ {max}</span>
         </span>
         {editavel && (
           <BotaoPasso rotulo={`Aumentar ${sigla}`} onClick={() => mudar(atual + 1)} desabilitado={atual >= max}>
@@ -57,9 +57,9 @@ function Barra({ chave, sigla, nome, atual = 0, max = 0, editavel, alterar }) {
 
 function Linha({ rotulo, detalhe, children }) {
   return (
-    <div className="flex items-baseline justify-between border-b border-wi-line py-1.5 text-[15px]">
+    <div className="flex items-baseline justify-between border-b border-wi-line py-1.5 text-base">
       <span>
-        {rotulo} {detalhe && <small className="font-mono text-[10px] text-wi-steel">{detalhe}</small>}
+        {rotulo} {detalhe && <small className="font-mono text-xs text-wi-graphite">{detalhe}</small>}
       </span>
       <b className="font-mono text-sm font-medium text-[var(--ac-p)]">{children}</b>
     </div>

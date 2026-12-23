@@ -6,10 +6,10 @@ import FichaItem from "@/components/campanha/FichaItem";
 import BotaoNovoPJ from "@/components/campanha/BotaoNovoPJ";
 
 const botao =
-  "border border-wi-blood bg-wi-blood px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.05em] text-wi-bone transition-opacity hover:opacity-85";
+  "inline-flex min-h-11 items-center border border-wi-blood bg-wi-blood px-3 md:min-h-9 font-mono text-xs uppercase tracking-rotulo text-wi-bone transition-opacity hover:opacity-85";
 
 function Lista({ campanhaId, fichas, mostrarDono, vazio }) {
-  if (fichas.length === 0) return <p className="py-2 italic text-wi-steel">{vazio}</p>;
+  if (fichas.length === 0) return <p className="py-2 italic text-wi-graphite">{vazio}</p>;
   return (
     <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
       {fichas.map((ficha) => (

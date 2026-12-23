@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Card from "./Card";
 import FichaItem from "./FichaItem";
+import BotaoNovoPJ from "./BotaoNovoPJ";
 
 const botao =
-  "border border-wi-blood bg-wi-blood px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.05em] text-wi-bone transition-opacity hover:opacity-85";
+  "inline-flex min-h-11 items-center border border-wi-blood bg-wi-blood px-3 md:min-h-9 font-mono text-xs uppercase tracking-rotulo text-wi-bone transition-opacity hover:opacity-85";
 
 const LIMITE = 5;
 
@@ -15,15 +16,20 @@ export default function CardFichas({ campanhaId, eMestre, fichas = [], erro = fa
     <Card
       titulo={eMestre ? "Fichas da campanha" : "Minhas fichas"}
       acao={
-        <Link href={`/campanhas/${campanhaId}/fichas/nova`} className={botao}>
-          {eMestre ? "+ Ficha de NPC" : "+ Nova ficha"}
-        </Link>
+        // Mestre: formulário de NPC. Jogador: cria o PJ e abre o assistente (como na lista de fichas).
+        eMestre ? (
+          <Link href={`/campanhas/${campanhaId}/fichas/nova`} className={botao}>
+            + Ficha de NPC
+          </Link>
+        ) : (
+          <BotaoNovoPJ campanhaId={campanhaId} className={botao} />
+        )
       }
     >
       {erro ? (
-        <p className="py-2 italic text-wi-steel">Não foi possível carregar as fichas agora.</p>
+        <p className="py-2 italic text-wi-graphite">Não foi possível carregar as fichas agora.</p>
       ) : recentes.length === 0 ? (
-        <p className="py-2 italic text-wi-steel">
+        <p className="py-2 italic text-wi-graphite">
           {eMestre
             ? "Nenhuma ficha ainda. As fichas dos jogadores aparecem aqui, em leitura."
             : "Você ainda não tem fichas nesta campanha."}
@@ -36,7 +42,7 @@ export default function CardFichas({ campanhaId, eMestre, fichas = [], erro = fa
           {restantes > 0 && (
             <Link
               href={`/campanhas/${campanhaId}/fichas`}
-              className="pt-1 font-mono text-[10.5px] uppercase tracking-[0.07em] text-wi-steel hover:text-wi-bone"
+              className="flex min-h-11 items-center font-mono text-xs uppercase tracking-rotulo text-wi-graphite underline-offset-4 hover:text-wi-ink hover:underline"
             >
               Ver todas ({fichas.length}) →
             </Link>

@@ -1,8 +1,9 @@
 "use client";
 
 import Card from "@/components/campanha/Card";
-import { RACAS } from "@/lib/fichas";
-import { campo, rotulo, seta } from "./estilos";
+import Seletor from "@/components/ui/Seletor";
+import { RACAS_COM_COR } from "@/lib/ficha-visual";
+import { campo, campoNome, rotulo } from "./estilos";
 
 export default function PassoIdentidade({ identidade, onChange }) {
   const mudar = (parte) => onChange({ ...identidade, ...parte });
@@ -16,7 +17,7 @@ export default function PassoIdentidade({ identidade, onChange }) {
             value={identidade.nome}
             onChange={(e) => mudar({ nome: e.target.value })}
             maxLength={120}
-            className={campo}
+            className={campoNome}
             placeholder="Como o personagem se chama"
           />
         </label>
@@ -32,20 +33,13 @@ export default function PassoIdentidade({ identidade, onChange }) {
           />
         </label>
 
-        <label className="block">
-          <span className={rotulo}>Raça</span>
-          <select value={identidade.raca} onChange={(e) => mudar({ raca: e.target.value })} className={`${campo} ${seta}`}>
-            {RACAS.map((r) => (
-              <option key={r.valor} value={r.valor}>
-                {r.rotulo}
-              </option>
-            ))}
-          </select>
-          <small className="mt-1 block text-xs text-wi-steel">
+        <div>
+          <Seletor rotulo="Raça" valor={identidade.raca} opcoes={RACAS_COM_COR} onEscolher={(raca) => mudar({ raca })} />
+          <small className="mt-1 block text-xs text-wi-graphite">
             A raça define quais perícias aparecem (o Olfato, por exemplo, é só do Lobisomem). Os bônus dela entram
             depois, direto no valor efetivo.
           </small>
-        </label>
+        </div>
       </div>
     </Card>
   );

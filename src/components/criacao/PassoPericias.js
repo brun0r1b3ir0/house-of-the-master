@@ -23,10 +23,10 @@ const CATEGORIAS = [
 function Contador({ titulo, restante, total }) {
   const ok = restante === 0;
   return (
-    <div className={`flex-1 border px-3 py-2 ${ok ? "border-[var(--ac-p)]" : "border-black"}`} aria-live="polite">
-      <span className="block font-mono text-[10px] uppercase tracking-[0.06em] text-wi-steel">{titulo}</span>
-      <b className={`font-mono text-xl ${restante < 0 ? "text-wi-blood" : ok ? "text-[var(--ac-p)]" : ""}`}>{restante}</b>
-      <small className="font-mono text-[10px] text-wi-steel"> / {total}</small>
+    <div className={`min-w-0 flex-1 border bg-wi-paper px-3 py-2 text-wi-ink ${ok ? "border-[var(--ac-p)]" : "border-black"}`} aria-live="polite">
+      <span className="block font-mono text-xs uppercase tracking-rotulo text-wi-graphite">{titulo}</span>
+      <b className={`font-mono text-lg ${restante < 0 ? "text-wi-blood" : ok ? "text-[var(--ac-p)]" : ""}`}>{restante}</b>
+      <small className="font-mono text-xs text-wi-graphite"> / {total}</small>
     </div>
   );
 }
@@ -35,9 +35,9 @@ function Linha({ pericia, inicial, ganho, final, max, onChange, rotuloCampo }) {
   const noTeto = final >= CRIACAO.TETO_PERICIA;
   return (
     <div className="flex items-center gap-2 border-b border-wi-line py-1.5">
-      <span className="min-w-0 flex-1 text-[15px]">
+      <span className="min-w-0 flex-1 text-base">
         {pericia.nome}
-        <small className="ml-1 font-mono text-[10px] text-wi-steel">({inicial})</small>
+        <small className="ml-1 font-mono text-xs text-wi-graphite">({inicial})</small>
       </span>
       <BotaoPasso rotulo={`Diminuir ${rotuloCampo}`} desabilitado={ganho <= 0} onClick={() => onChange(ganho - 1)}>
         −
@@ -85,13 +85,13 @@ export default function PassoPericias({ ganhos, onChange, ctx }) {
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-0 z-10 flex gap-2 bg-wi-ink py-2">
+      <div className="sticky top-(--altura-topo) z-10 flex gap-2 bg-wi-ink py-2">
         <Contador titulo="Profissão: restam" restante={restante.profissao} total={total.profissao} />
         <Contador titulo="Interesse: restam" restante={restante.interesse} total={total.interesse} />
       </div>
 
       <Card titulo="Pontos de profissão">
-        <p className="mb-2 text-sm text-wi-steel">
+        <p className="mb-2 text-sm text-wi-graphite">
           Distribua os pontos entre as {daProfissao.length} perícias da sua profissão. O número entre parênteses é o
           valor inicial; o da direita é o valor final (teto de {CRIACAO.TETO_PERICIA}).
         </p>
@@ -99,7 +99,7 @@ export default function PassoPericias({ ganhos, onChange, ctx }) {
       </Card>
 
       <Card titulo="Pontos de interesse">
-        <p className="mb-2 text-sm text-wi-steel">
+        <p className="mb-2 text-sm text-wi-graphite">
           Vão para qualquer perícia, inclusive as de raça (INT × 2 pontos).
         </p>
         <label className="mb-3 block">
@@ -112,10 +112,10 @@ export default function PassoPericias({ ganhos, onChange, ctx }) {
           />
         </label>
 
-        {grupos.length === 0 && <p className="text-sm italic text-wi-steel">Nenhuma perícia encontrada.</p>}
+        {grupos.length === 0 && <p className="text-sm italic text-wi-graphite">Nenhuma perícia encontrada.</p>}
         {grupos.map(([nome, lista]) => (
-          <fieldset key={nome} className="mb-3">
-            <legend className="mb-1 font-mono text-[10.5px] uppercase tracking-[0.07em] text-wi-steel">{nome}</legend>
+          <fieldset key={nome} className="mb-3 min-w-0">
+            <legend className="mb-1 font-mono text-xs uppercase tracking-rotulo text-wi-graphite">{nome}</legend>
             {lista.map((p) => linha(p, "interesse"))}
           </fieldset>
         ))}

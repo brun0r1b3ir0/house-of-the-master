@@ -83,7 +83,7 @@ export default function ArquivarFicha({ campanhaId, fichaId, nome, rotulo = "Arq
                 autoFocus
                 onClick={fechar}
                 disabled={enviando}
-                className="border border-wi-ink px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.05em] transition-colors hover:bg-wi-ink hover:text-wi-bone disabled:opacity-55"
+                className="border border-wi-ink min-h-11 px-3.5 font-mono text-xs uppercase tracking-rotulo transition-colors hover:bg-wi-ink hover:text-wi-bone disabled:opacity-55"
               >
                 Cancelar
               </button>
@@ -91,7 +91,7 @@ export default function ArquivarFicha({ campanhaId, fichaId, nome, rotulo = "Arq
                 type="button"
                 onClick={confirmar}
                 disabled={enviando}
-                className="border border-wi-blood bg-wi-blood px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.05em] text-wi-bone transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-55"
+                className="border border-wi-blood bg-wi-blood min-h-11 px-3.5 font-mono text-xs uppercase tracking-rotulo text-wi-bone transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-55"
               >
                 {enviando ? "Arquivando..." : "Arquivar"}
               </button>
