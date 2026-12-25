@@ -1,14 +1,11 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { getToken } from "next-auth/jwt";
+import { lerToken } from "./sessao";
 
 // Leitura do Spring a partir de páginas/layouts (componentes de servidor).
 // Devolve { status, dados }. Nunca lança por status HTTP.
 export async function lerDoBackend(caminho) {
-  const token = await getToken({
-    req: { headers: await headers() },
-    secret: process.env.AUTH_SECRET,
-  });
+  const token = await lerToken(await headers());
 
   if (!token?.accessToken) return { status: 401, dados: null };
 

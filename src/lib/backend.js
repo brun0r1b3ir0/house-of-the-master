@@ -1,7 +1,7 @@
-import { getToken } from "next-auth/jwt";
+import { lerToken } from "./sessao";
 
 export async function chamarBackend(req, caminho, opcoes = {}) {
-  const token = await getToken({ req, secret: process.env.AUTH_SECRET });
+  const token = await lerToken(req.headers);
 
   if (!token?.accessToken) {
     return { status: 401, dados: { mensagem: "Sessão expirada." } };
