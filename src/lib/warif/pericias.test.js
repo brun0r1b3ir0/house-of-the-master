@@ -51,7 +51,7 @@ describe("periciaEhMagica", () => {
     ["CACADOR", "Furtividade", "FISICA", true],
     ["CACADOR", "Lutar (Espada)", "COMBATE", true],
     ["CACADOR", "Ocultismo", "MENTAL", true],
-    ["CACADOR", "Charme", "INTERPESSOAL", true],
+    ["CACADOR", "Charme", "INTERPESSOAL", false],
     ["CACADOR", "Primórdios", "DESCONHECIDA", true],
     ["HUMANO", "Primórdios", "DESCONHECIDA", true],
     ["VAMPIRO", "Furtividade", "FISICA", true],

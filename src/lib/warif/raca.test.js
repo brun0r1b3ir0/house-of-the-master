@@ -62,10 +62,10 @@ describe("bônus fixos por raça", () => {
     }
   });
 
-  it("Caçador: +5 FOR/DES/POD e +5 em todas as categorias (Interpessoal inclusa)", () => {
+  it("Caçador: +5 FOR/DES/POD e +5 em Físicas, Combate e Mentais (Interpessoal não)", () => {
     const p = pacoteRacaFixo("CACADOR");
     expect(attrs(p)).toMatchObject({ FOR: 5, DES: 5, POD: 5, CON: 0 });
-    expect(per(p)).toEqual({ FISICA: 5, COMBATE: 5, MENTAL: 5, INTERPESSOAL: 5 });
+    expect(per(p)).toEqual({ FISICA: 5, COMBATE: 5, MENTAL: 5, INTERPESSOAL: 0 });
   });
 
   it("Lobisomem: +10 FOR/DES/CON, +10 Física e Combate, +20 em Lidar com Animais", () => {

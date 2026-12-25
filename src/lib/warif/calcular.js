@@ -52,6 +52,7 @@ export function calcularFicha(ficha, sistema) {
   const habilidades = calcularHabilidades(pericias, raca, {
     falhas: estado.falhas ?? [],
     habilidades: estado.habilidades ?? [],
+    cacas: estado.abates,
   });
   const derivados = calcularDerivados(estado, raca, efeitos, atributos, habilidades.beneficios?.bonusPE ?? 0);
 

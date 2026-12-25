@@ -25,7 +25,7 @@ describe("perícia mágica (derivada dos bônus fixos da raça)", () => {
   it.each([
     ["VAMPIRO", ["FISICA", "COMBATE"]],
     ["LOBISOMEM", ["FISICA", "COMBATE"]],
-    ["CACADOR", ["FISICA", "COMBATE", "MENTAL", "INTERPESSOAL"]],
+    ["CACADOR", ["FISICA", "COMBATE", "MENTAL"]],
     ["HUMANO", []],
     ["BRUXO", []],
     ["VIAJANTE", []],
@@ -82,14 +82,16 @@ describe("EH por perícia", () => {
     expect(calcularEH([briga, psico]).pericias).toBe(3);
   });
 
-  it("Caçador com tudo em 90: 0 EH de perícias e nenhum Melhor do Mundo", () => {
-    const lista = ["FISICA", "COMBATE", "MENTAL", "INTERPESSOAL"].flatMap((cat) =>
-      [1, 2, 3].map((i) => per(`${cat} ${i}`, cat, 90, "CACADOR")),
-    );
+  it("Caçador com tudo em 90: 0 EH de perícias; Melhor do Mundo só nas Interpessoais", () => {
+    const lista = ["FISICA", "COMBATE", "MENTAL", "INTERPESSOAL"].map((cat) => per(cat, cat, 90, "CACADOR"));
     const r = calcularHabilidades(lista, "CACADOR");
     expect(r.eh.pericias).toBe(0);
-    expect(r.melhoresDoMundo).toEqual([]);
-    expect(r.periciasAcima50).toBe(0);
+    expect(r.melhoresDoMundo).toEqual(["INTERPESSOAL"]);
+  });
+
+  it("Caçador: o EH vem das caçadas", () => {
+    const r = calcularHabilidades([], "CACADOR", { cacas: { vampiros: 1, bruxos: 2 } });
+    expect(r.eh).toMatchObject({ pericias: 0, cacas: 13, total: 13, livre: 13 });
   });
 
   it("falhas dão EH e habilidades ocupam, por grau; livre = total − ocupado", () => {

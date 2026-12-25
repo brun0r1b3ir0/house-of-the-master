@@ -91,12 +91,18 @@ describe("calcularFicha: condições", () => {
 });
 
 describe("calcularFicha: raças", () => {
-  it("Caçador: +5 em todas as categorias e perícias mágicas", () => {
+  it("Caçador, Marca nível 0: +5 em Físicas, Combate e Mentais; Interpessoal não muda", () => {
     const r = calcularFicha(ficha({ raca: "CACADOR", ganhos: { Ocultismo: 20 } }), sistema);
     expect(pericia(r, "Ocultismo")).toMatchObject({ valor: 25, efetivo: 30, magica: true });
-    expect(pericia(r, "Charme")).toMatchObject({ efetivo: 20, magica: true });
+    expect(pericia(r, "Charme")).toMatchObject({ efetivo: 15, magica: false });
     expect(pericia(r, "Primórdios")).toMatchObject({ efetivo: 0, magica: true });
     expect(r.atributos).toMatchObject({ FOR: 55, DES: 55, POD: 55 });
+  });
+
+  it("Caçador, Marca nível 1: +15 nas perícias, +10 INT e +5 CON", () => {
+    const r = calcularFicha(ficha({ raca: "CACADOR", estado: { marca: { nivel: 1 } }, ganhos: { Ocultismo: 20 } }), sistema);
+    expect(pericia(r, "Ocultismo")).toMatchObject({ valor: 25, efetivo: 40 });
+    expect(r.atributos).toMatchObject({ FOR: 65, DES: 65, POD: 65, INT: 60, CON: 55 });
   });
 
   it("Lobisomem: +20 em Lidar com Animais por nome", () => {

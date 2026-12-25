@@ -4,6 +4,7 @@
 // Chaves de raça iguais às do backend:
 //   HUMANO, CACADOR, BRUXO, VAMPIRO, LOBISOMEM, VIAJANTE
 
+import { bonusDaMarca, nivelDaMarca } from "./marca";
 import { ATRIBUTOS, pacote, pacoteVazio, somarPacotes } from "./modificadores";
 
 /** Não existe ficha sem raça: quem não é sobrenatural é Humano. */
@@ -33,14 +34,16 @@ export function pmMaximo(podEfetivo, raca, overrides) {
 // Bônus fixos por raça
 // ---------------------------------------------------------------------------
 
+/** Bônus da Marca no nível dado. Interpessoal não recebe (regra de 28/11). */
+export function pacoteMarca(nivel) {
+  const { atributos, pericias } = bonusDaMarca(nivel);
+  return pacote({ atributos, pericias: { FISICA: pericias, COMBATE: pericias, MENTAL: pericias } });
+}
+
 export function pacoteRacaFixo(raca) {
   switch (raca) {
     case "CACADOR":
-      // O +5 em Mental inclui Interpessoal (decisão 11), listado explicitamente.
-      return pacote({
-        atributos: { FOR: 5, DES: 5, POD: 5 },
-        pericias: { FISICA: 5, COMBATE: 5, MENTAL: 5, INTERPESSOAL: 5 },
-      });
+      return pacoteMarca(0); // o nível de verdade entra em pacoteRaca, que conhece o estado
     case "LOBISOMEM":
       return pacote({
         atributos: { FOR: 10, DES: 10, CON: 10 },
@@ -108,6 +111,7 @@ export function pacoteAlcateia(alcateia) {
 
 /** Bônus fixos da raça + Alcateia (se Lobisomem). */
 export function pacoteRaca(estado, raca) {
+  if (raca === "CACADOR") return { pacote: pacoteMarca(nivelDaMarca(estado)), linhagemNaoImplementada: false };
   const fixo = pacoteRacaFixo(raca);
   if (raca !== "LOBISOMEM") return { pacote: fixo, linhagemNaoImplementada: false };
   const alc = pacoteAlcateia(estado?.alcateia);

@@ -6,6 +6,7 @@
 // já está dentro do ganho.
 
 import { CATEGORIAS, normalizarNome } from "./modificadores";
+import { ehDasCacas } from "./marca";
 import { normalizarRaca, pacoteRacaFixo } from "./raca";
 
 // ---------------------------------------------------------------------------
@@ -24,7 +25,7 @@ export const PRIMORDIOS_MAGICA = true;
  * Alcateia inativa, Colapso Mágico etc. não mudam a resposta.
  *   Vampiro   -> Físicas e Combate
  *   Lobisomem -> Físicas, Combate e Lidar com Animais (o Olfato é Física)
- *   Caçador   -> Físicas, Combate, Mentais e Interpessoais
+ *   Caçador   -> Físicas, Combate e Mentais (Interpessoais não, desde 28/11)
  *   Humano, Bruxo, Viajante -> nenhuma
  *   Primórdios (sem categoria) -> mágica para qualquer raça (PRIMORDIOS_MAGICA)
  */
@@ -206,9 +207,16 @@ function beneficiosDa(classe) {
  * @param {string|null} raca
  * @param {{ falhas?: { grau: string }[], habilidades?: { grau: string }[] }} [extras]
  */
-export function calcularHabilidades(pericias, raca, { falhas = [], habilidades = [] } = {}) {
+export function calcularHabilidades(pericias, raca, { falhas = [], habilidades = [], cacas } = {}) {
   const lista = pericias ?? [];
-  const eh = calcularEH(lista, falhas, habilidades);
+  // O Caçador não ganha EH por perícias: o dele vem das caçadas.
+  const cacador = normalizarRaca(raca) === "CACADOR";
+  const eh = calcularEH(cacador ? [] : lista, falhas, habilidades);
+  if (cacador) {
+    eh.cacas = ehDasCacas(cacas);
+    eh.total += eh.cacas;
+    eh.livre += eh.cacas;
+  }
   const melhoresDoMundo = lista.filter(ehMelhorDoMundo).map((p) => p.nome);
   const periciasAcima50 = lista.filter((p) => !p.magica && p.valor >= LIMIAR_PERICIA).length;
   const contagem = { periciasAcima50, eh: eh.total, melhorDoMundo: melhoresDoMundo.length };
