@@ -14,12 +14,15 @@ export default function AcentoDaPagina({ t, p, abaNome = null }) {
     el.style.setProperty("--ac-p", p);
     if (abaNome) {
       el.dataset.abaRaca = "";
+      // O fundo base da aba é quente (sangue); o Caçador usa um preto frio.
+      if (abaNome === "A Marca") el.style.setProperty("--fundo-aba", "#0a0b0c");
       el.style.setProperty("--aba-nome", JSON.stringify(abaNome));
     }
     return () => {
       delete el.dataset.acento;
       delete el.dataset.abaRaca;
       el.style.removeProperty("--aba-nome");
+      el.style.removeProperty("--fundo-aba");
       el.style.removeProperty("--ac-t");
       el.style.removeProperty("--ac-p");
     };

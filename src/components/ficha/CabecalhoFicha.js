@@ -4,6 +4,7 @@ import { useState } from "react";
 import { rotuloRaca } from "@/lib/fichas";
 import Seletor, { MarcaCor } from "@/components/ui/Seletor";
 import { RACAS_COM_COR, acentoDaRaca } from "@/lib/ficha-visual";
+import { PAPEIS, nomePapel } from "@/lib/warif/marca";
 import { normalizarRaca } from "@/lib/warif/raca";
 import { CampoTexto } from "./controles";
 
@@ -19,6 +20,27 @@ function Fixo({ rotuloCampo, valor }) {
         {valor || <span className="text-wi-ash">—</span>}
       </div>
     </div>
+  );
+}
+
+// Título do Caçador, abaixo da raça: "Caçador: Rastreador". O papel é opcional.
+// O app não limita a 3 Caçadores: quem controla isso é o Mestre da campanha.
+const OPCOES_PAPEL = [...PAPEIS, { valor: "", rotulo: "Sem papel" }];
+
+function TituloCacador({ papel, editavel, alterar }) {
+  const nome = nomePapel(papel);
+  const titulo = nome ? `Caçador: ${nome}` : "Sem papel";
+  if (!editavel) return <p className="pt-2 font-wi-display text-lg tracking-titulo text-wi-bone">{titulo}</p>;
+  return (
+    <Seletor
+      id="seletor-papel"
+      tema="escuro"
+      rotulo="Papel do Caçador"
+      titulo={titulo}
+      valor={papel ?? ""}
+      opcoes={OPCOES_PAPEL}
+      onEscolher={(v) => alterar("papelCacador", v || null)}
+    />
   );
 }
 
@@ -150,21 +172,26 @@ export default function CabecalhoFicha({ ficha, editavel, alterar }) {
             {raca === RACA_PERMANENTE ? (
               <RacaTravada valor={raca} />
             ) : (
-              <Seletor
-                id="seletor-raca"
-                tema="escuro"
-                rotulo="Raça"
-                valor={raca}
-                opcoes={RACAS_COM_COR}
-                onEscolher={setPendente}
-                className="min-w-[150px]"
-              />
+              <div className="min-w-[150px] sm:min-w-56">
+                <Seletor
+                  id="seletor-raca"
+                  tema="escuro"
+                  rotulo="Raça"
+                  valor={raca}
+                  opcoes={RACAS_COM_COR}
+                  onEscolher={setPendente}
+                />
+                {raca === "CACADOR" && <TituloCacador papel={ficha.estado.papelCacador} editavel alterar={alterar} />}
+              </div>
             )}
           </>
         ) : (
           <>
             <Fixo rotuloCampo="Ocupação" valor={ficha.ocupacao} />
-            <Fixo rotuloCampo="Raça" valor={rotuloRaca(raca)} />
+            <div>
+              <Fixo rotuloCampo="Raça" valor={rotuloRaca(raca)} />
+              {raca === "CACADOR" && <TituloCacador papel={ficha.estado.papelCacador} />}
+            </div>
           </>
         )}
       </div>

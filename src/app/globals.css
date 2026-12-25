@@ -163,7 +163,7 @@ html[data-acento] {
 /* Aba de raça da ficha: fundo bem escuro, só puxado para o tom da raça,
    com um brilho leve no topo. Sem nome gigante ao fundo. */
 html[data-aba-raca] .fundo-campanha {
-  background-color: color-mix(in srgb, var(--ac-p) 6%, #0e0a09);
+  background-color: color-mix(in srgb, var(--ac-p) 6%, var(--fundo-aba, #0e0a09));
   background-image: radial-gradient(
     ellipse 70% 420px at 55% 0%,
     color-mix(in srgb, var(--ac-p) 30%, transparent),
@@ -231,7 +231,46 @@ html[data-acento] ::selection {
   to { opacity: 0; }
 }
 
+/* ===== Transição da Marca (TransicaoMarca.js) ===== */
+.marca-camada {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  color: var(--ac-t);
+  animation: sangue-some 0.55s ease 1.05s forwards;
+}
+.marca-sombra {
+  position: absolute;
+  width: 100vmax;
+  height: 100vmax;
+  margin: -50vmax 0 0 -50vmax;
+  border-radius: 50%;
+  background: #0b0c0d;
+  animation: marca-cobre 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.marca-risco {
+  position: relative;
+  width: min(62vmin, 460px);
+}
+.marca-risco path {
+  stroke-dasharray: 1;
+  animation: marca-risca 0.65s ease-out 0.25s both;
+}
+@keyframes marca-cobre {
+  from { transform: scale(0.01); }
+  to { transform: scale(3); }
+}
+@keyframes marca-risca {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .marca-camada,
   .sangue-camada { display: none; }
   .fundo-campanha { transition: none; }
   *, ::before, ::after { transition-duration: 0.01ms !important; }

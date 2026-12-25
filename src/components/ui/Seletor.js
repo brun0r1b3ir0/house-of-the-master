@@ -5,6 +5,8 @@ import { useEffect, useId, useRef, useState } from "react";
 // Lista de opções do sistema, no lugar do <select> nativo: o navegador não deixa estilizar
 // as opções dele. Um componente só para os três fundos (`tema`): "neutro", "papel" e "escuro".
 //
+// `titulo`: texto grande no lugar da opção escolhida, com o rótulo só para leitor de tela.
+//
 //   <Seletor rotulo="Raça" valor={raca} opcoes={RACAS_COM_COR} onEscolher={setRaca} />
 //
 // opcoes: [{ valor, rotulo, cor?: { t, p } }]   `cor` mostra o quadradinho da raça.
@@ -55,7 +57,7 @@ const semAcento = (s) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-export default function Seletor({ rotulo, valor, opcoes, onEscolher, tema = "papel", id, className = "" }) {
+export default function Seletor({ rotulo, valor, opcoes, onEscolher, tema = "papel", id, className = "", titulo }) {
   const gerado = useId();
   const base = id ?? gerado;
   const t = TEMAS[tema];
@@ -125,7 +127,7 @@ export default function Seletor({ rotulo, valor, opcoes, onEscolher, tema = "pap
   return (
     // O foco saiu do componente (clique fora ou Tab): fecha a lista.
     <div className={`relative ${className}`} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setAberto(false)}>
-      <span id={`${base}-rotulo`} className={`block font-mono text-xs uppercase tracking-rotulo ${t.rotulo}`}>
+      <span id={`${base}-rotulo`} className={titulo ? "sr-only" : `block font-mono text-xs uppercase tracking-rotulo ${t.rotulo}`}>
         {rotulo}
       </span>
       <button
@@ -137,10 +139,10 @@ export default function Seletor({ rotulo, valor, opcoes, onEscolher, tema = "pap
         aria-labelledby={`${base}-rotulo ${base}`}
         onClick={() => (aberto ? fechar() : abrir())}
         onKeyDown={teclaNoBotao}
-        className={`flex min-h-11 w-full cursor-pointer items-center gap-2 border-b py-2 text-left text-base outline-none ${t.botao} ${aberto ? t.aberto : ""}`}
+        className={`flex min-h-11 w-full cursor-pointer items-center gap-2 border-b py-2 text-left outline-none ${titulo ? "font-wi-display! text-lg tracking-titulo" : "text-base"} ${t.botao} ${aberto ? t.aberto : ""}`}
       >
-        <MarcaCor cor={atual.cor} />
-        <span className="min-w-0 flex-1 truncate">{atual.rotulo}</span>
+        {!titulo && <MarcaCor cor={atual.cor} />}
+        <span className="min-w-0 flex-1 truncate">{titulo ?? atual.rotulo}</span>
         <svg
           aria-hidden="true"
           width="10"

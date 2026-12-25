@@ -11,7 +11,7 @@ export const NOMES_RACA = {
 };
 
 // Raças cuja aba já existe. As outras aparecem cinza, "em breve".
-export const RACAS_COM_ABA = ["VAMPIRO"];
+export const RACAS_COM_ABA = ["VAMPIRO", "CACADOR"];
 
 const base = "flex min-h-11 items-center gap-3 px-4 font-mono text-xs uppercase tracking-rotulo whitespace-nowrap lg:px-3";
 

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { acentoDaRaca } from "@/lib/ficha-visual";
 import AcentoDaPagina from "./AcentoDaPagina";
+import AbaMarca from "./AbaMarca";
 import AbaVampirismo from "./AbaVampirismo";
 import AbasFicha, { NOMES_RACA, RACAS_COM_ABA } from "./AbasFicha";
 import ArquivarFicha from "./ArquivarFicha";
@@ -14,6 +15,7 @@ import CardEvolucao from "./CardEvolucao";
 import CardPericias from "./CardPericias";
 import CardCondicoes from "./CardCondicoes";
 import LayoutFicha from "./LayoutFicha";
+import TransicaoMarca from "./TransicaoMarca";
 import TransicaoSangue from "./TransicaoSangue";
 import { useFichaAutosave } from "./useFichaAutosave";
 
@@ -39,6 +41,8 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
   const acento = acentoDaRaca(ficha.raca);
 
   // Aba aberta. Se a raça mudar e a aba da raça deixar de existir, volta para a Ficha Geral.
+  // Cada raça com aba tem o seu conteúdo e a sua transição de entrada.
+  const [AbaDaRaca, Transicao] = ficha.raca === "CACADOR" ? [AbaMarca, TransicaoMarca] : [AbaVampirismo, TransicaoSangue];
   const [aba, setAba] = useState("geral");
   const abaAtual = aba === "raca" && RACAS_COM_ABA.includes(ficha.raca) ? "raca" : "geral";
 
@@ -84,7 +88,7 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
       <AcentoDaPagina t={acento.t} p={acento.p} abaNome={abaAtual === "raca" ? NOMES_RACA[ficha.raca] : null} />
 
       {transicao && (
-        <TransicaoSangue
+        <Transicao
           x={transicao.x}
           y={transicao.y}
           onCobrir={() => mostrarAba("raca")}
@@ -175,7 +179,7 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
       )}
 
       {abaAtual === "raca" ? (
-        <AbaVampirismo ficha={ficha} calc={calc} editavel={editavel} alterar={alterar} />
+        <AbaDaRaca ficha={ficha} calc={calc} editavel={editavel} alterar={alterar} />
       ) : (
         <LayoutFicha
           principal={
