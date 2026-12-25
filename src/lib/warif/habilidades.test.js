@@ -10,6 +10,10 @@ import {
   classeHumana,
   proximaClasse,
   calcularHabilidades,
+  GRAUS,
+  custoPE,
+  aprimorar,
+  degradar,
 } from "./habilidades";
 
 // Perícia já calculada, como sai do calcularFicha (valor = base).
@@ -114,7 +118,8 @@ describe("Primórdios: nunca dá EH nem é Melhor do Mundo", () => {
     const r = calcularHabilidades([primordios], raca);
     expect(r.eh.pericias).toBe(0);
     expect(r.melhoresDoMundo).toEqual([]);
-    expect(r.periciasAcima50).toBe(0);
+    // Para o Caçador, até as mágicas contam para o requisito de 50+ das Classes.
+    expect(r.periciasAcima50).toBe(raca === "CACADOR" ? 1 : 0);
   });
 });
 
@@ -156,7 +161,7 @@ describe("classes humanas", () => {
     expect(chave(classeHumana(null, c(0, 10, 14)))).toBe("HABILIDOSO");
   });
 
-  it.each(["VAMPIRO", "LOBISOMEM", "CACADOR", "BRUXO", "VIAJANTE"])("%s: classe null", (raca) => {
+  it.each(["VAMPIRO", "LOBISOMEM", "BRUXO", "VIAJANTE"])("%s: classe null", (raca) => {
     expect(classeHumana(raca, c(2, 17, 35))).toBeNull();
     expect(proximaClasse(raca, c(0, 0, 0))).toBeNull();
     const r = calcularHabilidades([per("A", "MENTAL", 90, raca)], raca);
@@ -226,5 +231,118 @@ describe("calcularHabilidades (saída para a aba)", () => {
   it("lista os nomes das perícias Melhor do Mundo", () => {
     const r = calcularHabilidades([per("Ciência", "MENTAL", 92), per("Charme", "INTERPESSOAL", 89)], "HUMANO");
     expect(r.melhoresDoMundo).toEqual(["Ciência"]);
+  });
+});
+
+describe("Classes do Caçador", () => {
+  const fisicas = (n, valor) => Array.from({ length: n }, (_, i) => per(`F${i}`, "FISICA", valor, "CACADOR"));
+
+  it("perícia mágica conta, já com o bônus da Marca: 46 vale 51 e 44 fica fora", () => {
+    expect(calcularHabilidades(fisicas(1, 46), "CACADOR").periciasAcima50).toBe(1);
+    expect(calcularHabilidades(fisicas(1, 45), "CACADOR").periciasAcima50).toBe(1);
+    expect(calcularHabilidades(fisicas(1, 44), "CACADOR").periciasAcima50).toBe(0);
+  });
+
+  it("no nível 1 da Marca (+15), 36 vale 51", () => {
+    expect(calcularHabilidades(fisicas(1, 36), "CACADOR", { nivelMarca: 1 }).periciasAcima50).toBe(1);
+    expect(calcularHabilidades(fisicas(1, 36), "CACADOR", { nivelMarca: 0 }).periciasAcima50).toBe(0);
+  });
+
+  it("Interpessoal não recebe o bônus: precisa de 50 de verdade", () => {
+    const charme = (v) => [per("Charme", "INTERPESSOAL", v, "CACADOR")];
+    expect(calcularHabilidades(charme(46), "CACADOR").periciasAcima50).toBe(0);
+    expect(calcularHabilidades(charme(50), "CACADOR").periciasAcima50).toBe(1);
+  });
+
+  it("Humano não ganha esse bônus: 46 continua fora", () => {
+    expect(calcularHabilidades([per("Escalar", "FISICA", 46)], "HUMANO").periciasAcima50).toBe(0);
+  });
+
+  it("EH dos requisitos vem das caçadas e das Falhas", () => {
+    const r = calcularHabilidades(fisicas(10, 46), "CACADOR", { cacas: { vampiros: 1, bruxos: 2 }, falhas: [{ grau: "GRAU_3" }] });
+    expect(r.eh.total).toBe(14); // 7 + 6 + 1
+    expect(r.classe.chave).toBe("HABILIDOSO");
+    expect(r.proxima.classe.chave).toBe("PROFISSIONAL");
+  });
+
+  it("sem classe: recupera 2 PE por hora e a próxima é Habilidoso", () => {
+    const r = calcularHabilidades([], "CACADOR");
+    expect(r.classe).toMatchObject({ chave: "COMUM", nome: "Sem Classe" });
+    expect(r.beneficios).toMatchObject({ recuperacaoPE: "2 PE por hora", bonusPE: 0 });
+    expect(r.proxima.classe.chave).toBe("HABILIDOSO");
+  });
+
+  it("Melhor do Mundo continua fora do alcance nas mágicas", () => {
+    const r = calcularHabilidades([...fisicas(14, 95), per("Charme", "INTERPESSOAL", 90, "CACADOR")], "CACADOR", { cacas: { vampiros: 4 } });
+    expect(r.melhoresDoMundo).toEqual(["Charme"]);
+    expect(r.classe.chave).toBe("ESPECIALISTA");
+  });
+});
+
+describe("graus de Habilidade", () => {
+  it("tabela do Sistemático", () => {
+    expect(GRAUS.map((g) => [g.chave, g.eh, g.pe, g.horas, g.exige])).toEqual([
+      ["GRAU_3", 3, 4, 18, 30],
+      ["GRAU_2", 4, 6, 24, 40],
+      ["GRAU_1", 5, 8, 32, 50],
+      ["ESPECIAL", 7, 12, 48, 60],
+      ["UNICO", 10, 16, 72, 70],
+    ]);
+  });
+
+  it("Ativa gasta PE; Passiva não", () => {
+    expect(custoPE("ESPECIAL")).toBe(12);
+    expect(custoPE("ESPECIAL", true)).toBe(0);
+  });
+
+  it("Único ocupa 10 EH", () => {
+    expect(calcularEH([], [], [{ grau: "UNICO" }]).ocupado).toBe(10);
+  });
+});
+
+describe("aprimorar", () => {
+  const humano = { raca: "HUMANO", ehLivre: 20 };
+
+  it("1 → Especial: 3 EH livres e 24 h; passa a ocupar 7", () => {
+    expect(aprimorar("GRAU_1", "ESPECIAL", humano)).toEqual({ pode: true, motivo: null, ehNecessario: 3, horas: 24, ehOcupado: 7 });
+  });
+
+  it("Especial → Único: 5 EH livres e 36 h, só com a Classe certa", () => {
+    expect(aprimorar("ESPECIAL", "UNICO", { ...humano, grauUnico: true })).toMatchObject({ pode: true, ehNecessario: 5, horas: 36, ehOcupado: 10 });
+    expect(aprimorar("ESPECIAL", "UNICO", humano)).toMatchObject({ pode: false, motivo: expect.stringContaining("Especialista") });
+  });
+
+  it("Caçador: instantâneo, mas exige os EH livres", () => {
+    expect(aprimorar("GRAU_1", "ESPECIAL", { raca: "CACADOR", ehLivre: 3 })).toMatchObject({ pode: true, horas: 0 });
+    expect(aprimorar("GRAU_1", "ESPECIAL", { raca: "CACADOR", ehLivre: 2 })).toMatchObject({ pode: false, motivo: "Precisa de 3 EH livres." });
+  });
+
+  it("no máximo 2 graus de uma vez", () => {
+    expect(aprimorar("GRAU_3", "GRAU_1", humano).pode).toBe(true);
+    expect(aprimorar("GRAU_3", "ESPECIAL", humano)).toMatchObject({ pode: false, motivo: "No máximo 2 graus de uma vez." });
+  });
+
+  it("Único só a partir de Especial", () => {
+    expect(aprimorar("GRAU_1", "UNICO", { ...humano, grauUnico: true }).pode).toBe(false);
+  });
+
+  it("não aprimora para o mesmo grau, para baixo ou para grau desconhecido", () => {
+    for (const para of ["GRAU_1", "GRAU_2", "OUTRO"]) expect(aprimorar("GRAU_1", para, humano).pode).toBe(false);
+  });
+
+  it("outras raças não aprimoram", () => {
+    expect(aprimorar("GRAU_3", "GRAU_2", { raca: "VAMPIRO", ehLivre: 20 }).pode).toBe(false);
+  });
+});
+
+describe("degradar", () => {
+  it("Especial → 1 devolve 2 EH; Único → Especial devolve 3", () => {
+    expect(degradar("ESPECIAL", "GRAU_1", { raca: "HUMANO" })).toEqual({ pode: true, motivo: null, ehDevolvido: 2 });
+    expect(degradar("UNICO", "ESPECIAL", { raca: "CACADOR" })).toMatchObject({ pode: true, ehDevolvido: 3 });
+  });
+
+  it("não degrada para cima nem em outras raças", () => {
+    expect(degradar("GRAU_2", "GRAU_1", { raca: "HUMANO" })).toMatchObject({ pode: false, ehDevolvido: 0 });
+    expect(degradar("ESPECIAL", "GRAU_1", { raca: "LOBISOMEM" }).pode).toBe(false);
   });
 });

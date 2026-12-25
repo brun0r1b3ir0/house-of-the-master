@@ -1,4 +1,5 @@
-// EH (Espaços de Habilidade), Melhor do Mundo e Classes humanas.
+// EH (Espaços de Habilidade), Melhor do Mundo, Classes (Humano e Caçador), graus de
+// Habilidade, Aprimorar e Degradar.
 // Só cálculo: nada aqui grava na ficha. A futura aba Habilidades lê calcularHabilidades().
 //
 // Valor base de uma perícia = valorInicial + ganho (o `valor` do calcularFicha), sem
@@ -7,7 +8,7 @@
 
 import { CATEGORIAS, normalizarNome } from "./modificadores";
 import { ehDasCacas } from "./marca";
-import { normalizarRaca, pacoteRacaFixo } from "./raca";
+import { normalizarRaca, pacoteMarca, pacoteRacaFixo } from "./raca";
 
 // ---------------------------------------------------------------------------
 // Perícia mágica
@@ -57,8 +58,26 @@ export function ehDaPericia(valorBase) {
 
 /** EH que cada Falha DÁ, por grau. */
 export const EH_POR_FALHA = { GRAU_3: 1, GRAU_2: 2, GRAU_1: 3, ESPECIAL: 5 };
+
+/**
+ * Graus de Habilidade, do menor ao maior.
+ * eh = EH que ocupa · pe = custo da Ativa · horas = treino para aprender · exige = valor mínimo
+ * na perícia ou atributo base. O Único só existe por aprimoramento de uma Especial.
+ */
+export const GRAUS = [
+  { chave: "GRAU_3", nome: "Grau 3", eh: 3, pe: 4, horas: 18, exige: 30 },
+  { chave: "GRAU_2", nome: "Grau 2", eh: 4, pe: 6, horas: 24, exige: 40 },
+  { chave: "GRAU_1", nome: "Grau 1", eh: 5, pe: 8, horas: 32, exige: 50 },
+  { chave: "ESPECIAL", nome: "Especial", eh: 7, pe: 12, horas: 48, exige: 60 },
+  { chave: "UNICO", nome: "Único", eh: 10, pe: 16, horas: 72, exige: 70 },
+];
+const posicaoDoGrau = (grau) => GRAUS.findIndex((g) => g.chave === grau);
+
 /** EH que cada Habilidade OCUPA, por grau. */
-export const EH_POR_HABILIDADE = { GRAU_3: 3, GRAU_2: 4, GRAU_1: 5, ESPECIAL: 7 };
+export const EH_POR_HABILIDADE = Object.fromEntries(GRAUS.map((g) => [g.chave, g.eh]));
+
+/** Custo em PE para usar a Habilidade. Passiva não gasta PE. */
+export const custoPE = (grau, passiva = false) => (passiva ? 0 : (GRAUS[posicaoDoGrau(grau)]?.pe ?? 0));
 
 const somaPorGrau = (lista, tabela) => (lista ?? []).reduce((s, item) => s + (tabela[item?.grau] ?? 0), 0);
 
@@ -81,7 +100,7 @@ export function ehMelhorDoMundo(pericia) {
 }
 
 // ---------------------------------------------------------------------------
-// Classes humanas
+// Classes (Humano e Caçador)
 // ---------------------------------------------------------------------------
 
 // Recuperação de PE: SUBSTITUI a anterior (só informação: a ficha não tem relógio).
@@ -155,19 +174,26 @@ export const HUMANO_COMUM = Object.freeze({
   acoesBonus: 0,
 });
 
+/** Caçador sem classe: mesma recuperação do Humano comum. */
+export const CACADOR_SEM_CLASSE = Object.freeze({ ...HUMANO_COMUM, nome: "Sem Classe" });
+
+/** Raças que usam as Classes e que podem Aprimorar e Degradar. */
+export const usaClasses = (raca) => ["HUMANO", "CACADOR"].includes(normalizarRaca(raca));
+
 const NOMES_REQUISITO = { melhorDoMundo: "Melhor do Mundo", periciasAcima50: "Perícias 50+", eh: "EH total" };
 
 const atende = (classe, contagem) =>
   Object.entries(classe.requisitos).every(([req, minimo]) => contagem[req] >= minimo);
 
 /**
- * Classe de um humano: a mais alta cujos requisitos são todos atendidos, ou HUMANO_COMUM.
- * Outras raças: null.
+ * Classe de um Humano ou Caçador: a mais alta cujos requisitos são todos atendidos.
+ * Nenhuma: HUMANO_COMUM ou CACADOR_SEM_CLASSE. Outras raças: null.
  * @param {{ periciasAcima50: number, eh: number, melhorDoMundo: number }} contagem  eh = EH TOTAL
  */
 export function classeHumana(raca, contagem) {
-  if (normalizarRaca(raca) !== "HUMANO") return null;
-  return CLASSES.findLast((c) => atende(c, contagem)) ?? HUMANO_COMUM;
+  if (!usaClasses(raca)) return null;
+  const semClasse = normalizarRaca(raca) === "CACADOR" ? CACADOR_SEM_CLASSE : HUMANO_COMUM;
+  return CLASSES.findLast((c) => atende(c, contagem)) ?? semClasse;
 }
 
 /**
@@ -177,7 +203,7 @@ export function classeHumana(raca, contagem) {
 export function proximaClasse(raca, contagem) {
   const atual = classeHumana(raca, contagem);
   if (!atual) return null;
-  const proxima = CLASSES[CLASSES.indexOf(atual) + 1]; // COMUM: indexOf = -1 → Habilidoso
+  const proxima = CLASSES[CLASSES.indexOf(atual) + 1]; // sem classe: indexOf = -1 → Habilidoso
   if (!proxima) return null;
   return {
     classe: proxima,
@@ -205,9 +231,10 @@ function beneficiosDa(classe) {
  * Tudo que a futura aba Habilidades precisa.
  * @param {{ nome: string, valor: number, magica: boolean }[]} pericias  perícias do calcularFicha
  * @param {string|null} raca
- * @param {{ falhas?: { grau: string }[], habilidades?: { grau: string }[] }} [extras]
+ * @param {{ falhas?: { grau: string }[], habilidades?: { grau: string }[], cacas?: object, nivelMarca?: number }} [extras]
+ *   cacas e nivelMarca só valem para o Caçador
  */
-export function calcularHabilidades(pericias, raca, { falhas = [], habilidades = [], cacas } = {}) {
+export function calcularHabilidades(pericias, raca, { falhas = [], habilidades = [], cacas, nivelMarca = 0 } = {}) {
   const lista = pericias ?? [];
   // O Caçador não ganha EH por perícias: o dele vem das caçadas.
   const cacador = normalizarRaca(raca) === "CACADOR";
@@ -218,7 +245,12 @@ export function calcularHabilidades(pericias, raca, { falhas = [], habilidades =
     eh.livre += eh.cacas;
   }
   const melhoresDoMundo = lista.filter(ehMelhorDoMundo).map((p) => p.nome);
-  const periciasAcima50 = lista.filter((p) => !p.magica && p.valor >= LIMIAR_PERICIA).length;
+  // Requisito de 50+: perícia mágica não conta. Exceção: o Caçador conta todas, já com o bônus
+  // da Marca. Condições e outros efeitos externos nunca entram (46 no nível 0 vale 51).
+  const marca = cacador ? pacoteMarca(nivelMarca).pericias : null;
+  const contaPara50 = (p) =>
+    cacador ? p.valor + (marca[p.categoria]?.soma ?? 0) >= LIMIAR_PERICIA : !p.magica && p.valor >= LIMIAR_PERICIA;
+  const periciasAcima50 = lista.filter(contaPara50).length;
   const contagem = { periciasAcima50, eh: eh.total, melhorDoMundo: melhoresDoMundo.length };
   const classe = classeHumana(raca, contagem);
 
@@ -230,4 +262,52 @@ export function calcularHabilidades(pericias, raca, { falhas = [], habilidades =
     beneficios: beneficiosDa(classe),
     proxima: proximaClasse(raca, contagem),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Aprimorar e Degradar (Humano e Caçador)
+// ---------------------------------------------------------------------------
+
+/** No máximo 2 graus acima de uma vez. */
+const SALTO_MAXIMO = 2;
+const metadeDe = (n) => Math.max(1, Math.floor(n / 2));
+
+/**
+ * Pode aprimorar a Habilidade de um grau para outro? Exige LIVRES metade do EH do grau de destino
+ * e metade do tempo de treino (Caçador: instantâneo). Depois ela ocupa o EH da tabela do novo grau.
+ * @param {string} de    grau atual
+ * @param {string} para  grau desejado
+ * @param {{ raca: string|null, ehLivre: number, grauUnico?: boolean }} ficha
+ *   grauUnico = beneficios.grauUnico da classe (Especialista ou superior)
+ * @returns {{ pode: boolean, motivo: string|null, ehNecessario: number, horas: number, ehOcupado: number }}
+ */
+export function aprimorar(de, para, { raca, ehLivre, grauUnico = false }) {
+  const origem = posicaoDoGrau(de);
+  const destino = posicaoDoGrau(para);
+  const grau = GRAUS[destino];
+  const ehNecessario = grau ? metadeDe(grau.eh) : 0;
+  const horas = !grau || normalizarRaca(raca) === "CACADOR" ? 0 : metadeDe(grau.horas);
+
+  let motivo = null;
+  if (!usaClasses(raca)) motivo = "Só Humanos e Caçadores aprimoram Habilidades.";
+  else if (origem < 0 || destino <= origem) motivo = "Escolha um grau maior que o atual.";
+  else if (para === "UNICO" && de !== "ESPECIAL") motivo = "Só uma Habilidade Especial chega ao grau Único.";
+  else if (para === "UNICO" && !grauUnico) motivo = "O grau Único exige a Classe Especialista ou superior.";
+  else if (destino - origem > SALTO_MAXIMO) motivo = `No máximo ${SALTO_MAXIMO} graus de uma vez.`;
+  else if (ehLivre < ehNecessario) motivo = `Precisa de ${ehNecessario} EH livres.`;
+
+  return { pode: motivo === null, motivo, ehNecessario, horas, ehOcupado: grau?.eh ?? 0 };
+}
+
+/**
+ * Degradar devolve na hora a diferença de EH entre os graus, sem tempo de treino.
+ * @returns {{ pode: boolean, motivo: string|null, ehDevolvido: number }}
+ */
+export function degradar(de, para, { raca }) {
+  const origem = posicaoDoGrau(de);
+  const destino = posicaoDoGrau(para);
+  let motivo = null;
+  if (!usaClasses(raca)) motivo = "Só Humanos e Caçadores degradam Habilidades.";
+  else if (destino < 0 || destino >= origem) motivo = "Escolha um grau menor que o atual.";
+  return { pode: motivo === null, motivo, ehDevolvido: motivo ? 0 : GRAUS[origem].eh - GRAUS[destino].eh };
 }
