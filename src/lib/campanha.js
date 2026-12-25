@@ -1,14 +1,11 @@
 import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { getToken } from "next-auth/jwt";
+import { lerToken } from "./sessao";
 
 // Uma única chamada ao Spring por requisição, mesmo se layout e página pedirem.
 const obterCampanha = cache(async (id) => {
-  const token = await getToken({
-    req: { headers: await headers() },
-    secret: process.env.AUTH_SECRET,
-  });
+  const token = await lerToken(await headers());
 
   if (!token?.accessToken) return { status: 401, campanha: null };
 

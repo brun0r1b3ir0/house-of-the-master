@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* `aba-raca:texto` aplica a classe só quando a aba da raça da ficha está aberta
+   (o AcentoDaPagina põe `data-aba-raca` no <html>). Usado para clarear textos cinza
+   que perdem contraste no fundo tingido. */
+@custom-variant aba-raca (&:where(html[data-aba-raca] *));
+
 @theme {
   --color-paper: #ECE8DC;
   --color-paper-deep: #E2DCC9;
@@ -7,32 +12,266 @@
   --color-sheet: #F6F3E9;
   --color-ink: #22221E;
   --color-ink-soft: #585849;
-  --color-ink-faint: #8E8974;
+  --color-ink-faint: #66624F;
   --color-wax: #7A2E27;
+  --color-wax-deep: #611F19; /* botão principal com o mouse em cima */
 
   /* Tema War If (usado só dentro da campanha) */
   --color-wi-ink: #121110;
   --color-wi-paper: #EDEAE1;
-  --color-wi-steel: #74777A;
+  --color-wi-steel: #74777A; /* só linhas e bordas; nunca texto */
   --color-wi-deep: #232322;
   --color-wi-blood: #9C1E1E;
   --color-wi-bone: #F2EFE6;
   --color-wi-line: #C9C4B4;
   --color-wi-accent: #B8302A;
+  --color-wi-alert: #E0625A; /* erro e aviso em texto sobre fundo escuro */
+  --color-wi-graphite: #55585B; /* texto secundário sobre papel */
+  /* Texto secundário sobre fundo escuro: ash no normal, fog na aba de raça (fundo tingido) */
+  --color-wi-fog: #C9C5B8;
+  --color-wi-ash: #9A9DA0;
 
   --font-display: var(--font-space-grotesk), sans-serif;
   --font-body: var(--font-source-serif), serif;
   --font-mono: var(--font-plex-mono), monospace;
   --font-wi-display: var(--font-bebas), sans-serif;
   --font-wi-body: var(--font-newsreader), serif;
+
+  /* Tamanhos: 12, 14, 16, 20, 24, 32, 48 e o nome do personagem. Nada abaixo de 12px. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.3;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.2;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.15;
+  --text-3xl: 3rem;
+  --text-3xl--line-height: 1.1;
+  --text-nome: clamp(44px, 8vw, 76px);
+
+  /* Espaço entre letras: rótulos em maiúsculas, títulos em Bebas/Grotesk e códigos. */
+  --tracking-rotulo: 0.06em;
+  --tracking-titulo: 0.02em;
+  --tracking-codigo: 0.14em;
 }
 
 body {
   background-color: var(--color-paper);
-  background-image:
-    radial-gradient(ellipse 900px 500px at 85% -10%, #ffffff40, transparent 60%),
-    repeating-linear-gradient(180deg, transparent 0px, transparent 27px, var(--color-paper-line) 28px);
-  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-body);
+}
+
+/* Altura do cabeçalho da campanha (fixo no topo): o que gruda abaixo dele usa isto. */
+:root {
+  --altura-topo: 57px;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --altura-topo: 65px;
+  }
+}
+
+/* Gaveta do menu no celular (GavetaCampanha.js): entra pela esquerda. */
+.gaveta {
+  transform: translateX(-100%);
+  transition: transform 0.22s ease-out, overlay 0.22s allow-discrete, display 0.22s allow-discrete;
+}
+.gaveta[open] {
+  transform: none;
+}
+@starting-style {
+  .gaveta[open] {
+    transform: translateX(-100%);
+  }
+}
+/* Com a gaveta aberta, a página atrás não rola. */
+html:has(.gaveta[open]) {
+  overflow: hidden;
+}
+
+/* Foco visível em tudo, na cor do texto do elemento. Fora das camadas do Tailwind para vencer `outline-none`. */
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Na lista aberta o foco aparece na opção em destaque, não em volta da caixa. */
+[role="listbox"]:focus-visible {
+  outline: none;
+}
+
+/* Barra de rolagem fina, na cor do tema. A da página inteira pertence ao <html>. */
+* {
+  scrollbar-width: thin;
+}
+html {
+  scrollbar-color: var(--color-ink-faint) var(--color-paper);
+}
+html:has(.fundo-campanha) {
+  color-scheme: dark;
+  scrollbar-color: var(--color-wi-steel) var(--color-wi-ink);
+}
+.bg-wi-paper {
+  color-scheme: light;
+  scrollbar-color: var(--color-wi-steel) transparent;
+}
+
+/* Texto selecionado: nunca o azul do navegador. Dentro da ficha vale a cor da raça (abaixo). */
+::selection {
+  background: var(--color-wax);
+  color: var(--color-sheet);
+}
+html:has(.fundo-campanha) ::selection {
+  background: var(--color-wi-blood);
+  color: var(--color-wi-bone);
+}
+
+/* Campo preenchido pelo navegador (nome, email, senha salvos): mantém a cor do tema. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: currentColor;
+  transition: background-color 99999s;
+}
+
+/* Sem as setinhas do navegador nos campos de número nem o "x" dele na busca. */
+input[type="number"] {
+  appearance: textfield;
+}
+input::-webkit-inner-spin-button,
+input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+html[data-acento] {
+  color-scheme: dark;
+  scrollbar-color: var(--ac-t) var(--color-wi-ink);
+}
+
+/* Fundo da campanha: troca de cor suavemente ao entrar e sair da aba de raça. */
+.fundo-campanha {
+  transition: background-color 0.4s ease;
+}
+
+/* Aba de raça da ficha: fundo bem escuro, só puxado para o tom da raça,
+   com um brilho leve no topo. Sem nome gigante ao fundo. */
+html[data-aba-raca] .fundo-campanha {
+  background-color: color-mix(in srgb, var(--ac-p) 6%, var(--fundo-aba, #0e0a09));
+  background-image: radial-gradient(
+    ellipse 70% 420px at 55% 0%,
+    color-mix(in srgb, var(--ac-p) 30%, transparent),
+    transparent 70%
+  );
+}
+
+/* Texto selecionado usa a cor da raça enquanto a ficha está aberta. */
+html[data-acento] ::selection {
+  background: var(--ac-t);
+  color: #121110;
+}
+
+/* ===== Transição de sangue (TransicaoSangue.js) =====
+   Só `transform` e `opacity` são animados: a placa de vídeo cuida sozinha e a animação
+   não trava nem quando o React está ocupado trocando a aba por baixo. */
+
+.sangue-camada {
+  --sangue: color-mix(in srgb, var(--ac-p) 42%, #0a0404);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  will-change: opacity;
+  animation: sangue-some 0.6s ease 1.1s forwards;
+}
+
+.sangue-forma {
+  position: absolute;
+  overflow: visible;
+  transform: scale(0.01);
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: sangue-cresce var(--dur) cubic-bezier(0.45, 0, 0.2, 1) var(--atraso) forwards;
+}
+
+/* Cores das manchas (o SVG lê as variáveis por CSS). */
+.sangue-preenche { fill: var(--sangue); }
+.sangue-tom-claro { stop-color: color-mix(in srgb, var(--ac-p) 52%, #0a0404); }
+.sangue-tom { stop-color: var(--sangue); }
+.sangue-tom-escuro { stop-color: color-mix(in srgb, var(--ac-p) 26%, #0a0404); }
+
+/* Escorridos: crescem para baixo a partir do clique. */
+.sangue-escorre {
+  background: var(--sangue);
+  border-radius: 50% 50% 45% 45% / 8% 8% 92% 92%;
+  transform-origin: 50% 0;
+  transform: scaleY(0.01);
+  animation-name: sangue-escorre;
+}
+
+@keyframes sangue-cresce {
+  from { transform: scale(0.01) rotate(0deg); }
+  to { transform: scale(var(--escala, 1)) rotate(var(--giro)); }
+}
+
+@keyframes sangue-escorre {
+  from { transform: scaleY(0.01); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes sangue-some {
+  to { opacity: 0; }
+}
+
+/* ===== Transição da Marca (TransicaoMarca.js) ===== */
+.marca-camada {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  color: var(--ac-t);
+  animation: sangue-some 0.55s ease 1.05s forwards;
+}
+.marca-sombra {
+  position: absolute;
+  width: 100vmax;
+  height: 100vmax;
+  margin: -50vmax 0 0 -50vmax;
+  border-radius: 50%;
+  background: #0b0c0d;
+  animation: marca-cobre 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.marca-risco {
+  position: relative;
+  width: min(62vmin, 460px);
+}
+.marca-risco path {
+  stroke-dasharray: 1;
+  animation: marca-risca 0.65s ease-out 0.25s both;
+}
+@keyframes marca-cobre {
+  from { transform: scale(0.01); }
+  to { transform: scale(3); }
+}
+@keyframes marca-risca {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marca-camada,
+  .sangue-camada { display: none; }
+  .fundo-campanha { transition: none; }
+  *, ::before, ::after { transition-duration: 0.01ms !important; }
 }

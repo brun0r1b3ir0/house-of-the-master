@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
+import Logo from "@/components/ui/Logo";
 
 export default function EntrarCampanhaPage() {
   const [codigo, setCodigo] = useState("");
@@ -55,21 +56,16 @@ export default function EntrarCampanhaPage() {
 
         {/* Marca */}
         <div className="flex items-center gap-2.5 mb-10">
-          <svg width="20" height="20" viewBox="0 0 22 22" fill="none">
-            <rect x="1" y="1" width="20" height="20" stroke="#22221E" strokeWidth="1" />
-            <line x1="5" y1="7" x2="17" y2="7" stroke="#7A2E27" strokeWidth="1" />
-            <line x1="5" y1="11" x2="14" y2="11" stroke="#C9C0A4" strokeWidth="1" />
-            <line x1="5" y1="15" x2="17" y2="15" stroke="#C9C0A4" strokeWidth="1" />
-          </svg>
-          <span className="font-display font-semibold text-sm tracking-wide text-ink">
+          <Logo />
+          <span className="font-display font-semibold text-sm tracking-titulo text-ink">
             House of the Master
           </span>
         </div>
 
-        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-wax mb-3">
+        <p className="font-mono text-xs uppercase tracking-rotulo text-wax mb-3">
           Entrar em campanha
         </p>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-ink mb-8">
+        <h1 className="font-display text-xl sm:text-2xl font-semibold text-ink mb-8">
           Digite o código de convite
         </h1>
 
@@ -90,7 +86,7 @@ export default function EntrarCampanhaPage() {
             <div className="flex flex-col gap-2 flex-1">
               <label
                 htmlFor="codigo"
-                className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint"
+                className="font-mono text-xs uppercase tracking-rotulo text-ink-faint"
               >
                 Código
               </label>
@@ -101,20 +97,20 @@ export default function EntrarCampanhaPage() {
                 onChange={(e) => setCodigo(e.target.value)}
                 placeholder="Ex: K7X2-9QPM"
                 autoComplete="off"
-                className="bg-transparent border-b border-paper-line pb-2 font-mono text-[15px] text-ink placeholder:text-ink-faint outline-none focus:border-wax transition-colors"
+                className="bg-transparent border-b border-paper-line min-h-11 py-2 font-mono text-base text-ink placeholder:text-ink-faint outline-none focus:border-wax transition-colors"
               />
             </div>
             <button
               type="submit"
               disabled={carregandoCodigo}
-              className="font-mono text-xs uppercase tracking-wide bg-wax text-sheet px-6 py-3.5 hover:bg-[#611f19] transition-colors disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
+              className="font-mono text-xs uppercase tracking-titulo bg-wax text-sheet px-6 py-3.5 hover:bg-wax-deep transition-colors disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
             >
               {carregandoCodigo ? "Entrando..." : "Entrar"}
             </button>
           </form>
 
           {erroCodigo && (
-            <p className="font-mono text-[12px] text-wax mt-4">
+            <p role="alert" className="font-body text-sm text-wax mt-4">
               {erroCodigo}
             </p>
           )}
@@ -122,7 +118,7 @@ export default function EntrarCampanhaPage() {
 
         <Link
           href="/campanhas"
-          className="block w-fit mx-auto font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint hover:text-ink transition-colors mt-10"
+          className="flex w-fit mx-auto font-mono text-xs uppercase tracking-rotulo text-ink-faint hover:text-ink transition-colors mt-5 min-h-11 items-center"
         >
           Voltar ao feed
         </Link>

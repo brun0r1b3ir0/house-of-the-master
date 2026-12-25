@@ -19,7 +19,7 @@ export default function CopiarCodigo({ codigo }) {
     <button
       type="button"
       onClick={copiar}
-      className="border border-wi-ink px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.05em] text-wi-ink transition-colors hover:bg-wi-ink hover:text-wi-bone"
+      className="border border-wi-ink min-h-11 px-3 md:min-h-9 font-mono text-xs uppercase tracking-rotulo text-wi-ink transition-colors hover:bg-wi-ink hover:text-wi-bone"
     >
       {copiado ? "Copiado" : "Copiar"}
     </button>
