@@ -27,7 +27,7 @@ export const ESTAGIOS_SANIDADE = {
   }),
   ESTADO_CRITICO: pacote({
     atributos: { CON: -10, DES: -10, APA: -10, POD: -15 },
-    pericias: { FISICA: -10, MENTAL: -20, INTERPESSOAL: -20 },
+    pericias: { FISICA: -10, COMBATE: -10, MENTAL: -20, INTERPESSOAL: -20 },
   }),
   COLAPSO_MENTAL: pacote({
     atributos: { CON: -10, DES: -15, APA: -15, POD: -25 },

@@ -55,7 +55,7 @@ describe("estágios de Sanidade", () => {
     expect(p.pericias.FISICA.somaPrecisao).toBe(-10);
   });
 
-  it("Estado Crítico: Física -10, Mental -20, Interpessoal -20, Combate intacto", () => {
+  it("Estado Crítico: Física -10, Mental -20, Interpessoal -20, Combate -10", () => {
     const p = pacoteSanidade("ESTADO_CRITICO");
     expect(p.atributos.CON.soma).toBe(-10);
     expect(p.atributos.DES.soma).toBe(-10);
@@ -64,7 +64,7 @@ describe("estágios de Sanidade", () => {
     expect(p.pericias.FISICA.soma).toBe(-10);
     expect(p.pericias.MENTAL.soma).toBe(-20);
     expect(p.pericias.INTERPESSOAL.soma).toBe(-20);
-    expect(p.pericias.COMBATE.soma).toBe(0);
+    expect(p.pericias.COMBATE.soma).toBe(-10);
   });
 
   it("Colapso Mental e Inferno são iguais: todas as categorias -20", () => {
