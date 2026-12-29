@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { acentoDaRaca } from "@/lib/ficha-visual";
+import { normalizarRaca } from "@/lib/warif";
 import AcentoDaPagina from "./AcentoDaPagina";
+import AbaHabilidades from "./AbaHabilidades";
 import AbaMarca from "./AbaMarca";
 import AbaVampirismo from "./AbaVampirismo";
 import AbasFicha, { NOMES_RACA, RACAS_COM_ABA } from "./AbasFicha";
@@ -15,6 +17,7 @@ import CardEvolucao from "./CardEvolucao";
 import CardPericias from "./CardPericias";
 import CardCondicoes from "./CardCondicoes";
 import LayoutFicha from "./LayoutFicha";
+import TransicaoDigital from "./TransicaoDigital";
 import TransicaoMarca from "./TransicaoMarca";
 import TransicaoSangue from "./TransicaoSangue";
 import { useFichaAutosave } from "./useFichaAutosave";
@@ -42,11 +45,16 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
 
   // Aba aberta. Se a raça mudar e a aba da raça deixar de existir, volta para a Ficha Geral.
   // Cada raça com aba tem o seu conteúdo e a sua transição de entrada.
-  const [AbaDaRaca, Transicao] = ficha.raca === "CACADOR" ? [AbaMarca, TransicaoMarca] : [AbaVampirismo, TransicaoSangue];
+  const [AbaDaRaca, TransicaoDaRaca] = ficha.raca === "CACADOR" ? [AbaMarca, TransicaoMarca] : [AbaVampirismo, TransicaoSangue];
+  // O Humano não tem aba de raça: a dele é Habilidades, que por isso ganha a cor e a transição.
+  const humano = normalizarRaca(ficha.raca) === "HUMANO";
+  const Transicao = humano ? TransicaoDigital : TransicaoDaRaca;
   const [aba, setAba] = useState("geral");
-  const abaAtual = aba === "raca" && RACAS_COM_ABA.includes(ficha.raca) ? "raca" : "geral";
+  const abaAtual = aba === "raca" && !RACAS_COM_ABA.includes(ficha.raca) ? "geral" : aba;
+  const especial = (destino) => destino === "raca" || (humano && destino === "habilidades");
+  const nomeDaAba = humano ? "Habilidades" : NOMES_RACA[ficha.raca];
 
-  // Transição de sangue ao entrar na aba da raça: { x, y } = ponto da tela onde ela nasce.
+  // Transição ao entrar na aba especial da raça: { x, y } = ponto da tela onde ela nasce.
   const [transicao, setTransicao] = useState(null);
 
   // Troca a aba e volta ao topo: no celular o botão das abas acompanha a rolagem.
@@ -56,8 +64,8 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
   }
 
   function trocarAba(destino, evento) {
-    if (transicao) return; // ignora cliques enquanto o sangue ainda cobre a tela
-    if (destino !== "raca" || abaAtual === "raca") {
+    if (transicao) return; // ignora cliques enquanto a transição ainda cobre a tela
+    if (!especial(destino) || abaAtual === destino) {
       mostrarAba(destino);
       return;
     }
@@ -74,7 +82,7 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
       x = r.left + r.width / 2;
       y = r.top + r.height / 2;
     }
-    setTransicao({ x, y });
+    setTransicao({ x, y, destino });
   }
 
   // Olfato é exclusivo de Lobisomem: para as outras raças a perícia não aparece.
@@ -85,13 +93,13 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
 
   return (
     <div className="grid gap-4" style={{ "--ac-t": acento.t, "--ac-p": acento.p, "--ac-l": acento.l }}>
-      <AcentoDaPagina t={acento.t} p={acento.p} abaNome={abaAtual === "raca" ? NOMES_RACA[ficha.raca] : null} />
+      <AcentoDaPagina t={acento.t} p={acento.p} abaNome={especial(abaAtual) ? nomeDaAba : null} />
 
       {transicao && (
         <Transicao
           x={transicao.x}
           y={transicao.y}
-          onCobrir={() => mostrarAba("raca")}
+          onCobrir={() => mostrarAba(transicao.destino)}
           onFim={() => setTransicao(null)}
         />
       )}
@@ -178,9 +186,11 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
         </div>
       )}
 
-      {abaAtual === "raca" ? (
-        <AbaDaRaca ficha={ficha} calc={calc} editavel={editavel} alterar={alterar} />
-      ) : (
+      {abaAtual === "raca" && <AbaDaRaca ficha={ficha} calc={calc} editavel={editavel} alterar={alterar} />}
+      {abaAtual === "habilidades" && (
+        <AbaHabilidades ficha={ficha} calc={calc} />
+      )}
+      {abaAtual === "geral" && (
         <LayoutFicha
           principal={
             <>

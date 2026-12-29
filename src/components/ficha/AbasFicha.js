@@ -22,7 +22,7 @@ function listarAbas(raca) {
     { nome: "Combate" },
     { nome: "Treinamento" },
     { nome: "Ficha Geral", destino: "geral" },
-    { nome: "Habilidades" },
+    { nome: "Habilidades", destino: "habilidades" },
     { nome: "Inventário" },
     { nome: "Histórico" },
     ...(nomeRaca ? [{ nome: nomeRaca, daRaca: true, destino: RACAS_COM_ABA.includes(raca) ? "raca" : undefined }] : []),
