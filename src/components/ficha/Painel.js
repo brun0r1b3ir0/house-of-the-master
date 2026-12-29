@@ -14,7 +14,7 @@ export const botaoAtivo = "border-[var(--ac-p)]! bg-[var(--ac-p)] text-wi-bone!"
 const tituloPainel = "font-wi-display text-xl font-normal tracking-titulo text-[var(--ac-p)]";
 
 // Painel "tingido" das abas de raça: papel misturado com a cor da raça e faixa grossa no topo.
-export default function Painel({ titulo, children, recolhivel = false, iniciaAberto = true, resumo }) {
+export default function Painel({ titulo, children, recolhivel = false, iniciaAberto = true, resumo, acao }) {
   const [aberto, setAberto] = useState(iniciaAberto);
   const mostrar = !recolhivel || aberto;
 
@@ -22,6 +22,7 @@ export default function Painel({ titulo, children, recolhivel = false, iniciaAbe
     <section className="min-w-0 border border-black border-t-[length:5px] border-t-[color:var(--ac-p)] bg-[color-mix(in_srgb,var(--ac-p)_7%,var(--color-wi-paper))] p-4 text-wi-ink">
       <div className="flex items-center justify-between gap-2">
         <h3 className={tituloPainel}>{titulo}</h3>
+        {acao}
         {recolhivel && (
           <div className="flex items-center gap-2">
             {!aberto && resumo && <span className="font-mono text-xs text-[var(--ac-p)]">{resumo}</span>}

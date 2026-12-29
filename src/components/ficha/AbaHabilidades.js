@@ -2,6 +2,8 @@
 
 import { CLASSES, normalizarRaca } from "@/lib/warif";
 import Digital from "./Digital";
+import ListaFalhas from "./ListaFalhas";
+import ListaHabilidades from "./ListaHabilidades";
 import Painel, { Linha, rotuloSecao } from "./Painel";
 
 const NOMES_REQUISITO = {
@@ -143,8 +145,8 @@ function MelhorDoMundo({ nomes }) {
 }
 
 // Aba de todas as raças. Humano e Caçador ganham Classe, Melhor do Mundo, Aprimorar e Degradar;
-// Focar é só do Humano.
-export default function AbaHabilidades({ ficha, calc }) {
+// Focar é só do Humano. `pericias` já vem sem as que a raça não usa (Olfato).
+export default function AbaHabilidades({ ficha, calc, pericias, editavel, alterar }) {
   const { habilidades } = calc;
   const humano = normalizarRaca(ficha.raca) === "HUMANO";
   const comClasse = habilidades.classe !== null;
@@ -154,7 +156,13 @@ export default function AbaHabilidades({ ficha, calc }) {
       <h2 className="sr-only">Habilidades</h2>
       {comClasse && <Classe habilidades={habilidades} humano={humano} />}
       <Espacos eh={habilidades.eh} />
-      <MelhorDoMundo nomes={habilidades.melhoresDoMundo} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid min-w-0 gap-4">
+          <ListaHabilidades ficha={ficha} calc={calc} pericias={pericias} editavel={editavel} alterar={alterar} />
+          <ListaFalhas ficha={ficha} calc={calc} editavel={editavel} alterar={alterar} />
+        </div>
+        <MelhorDoMundo nomes={habilidades.melhoresDoMundo} />
+      </div>
     </div>
   );
 }

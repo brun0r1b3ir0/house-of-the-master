@@ -188,7 +188,7 @@ export default function FichaEditavel({ campanhaId, fichaInicial, sistema, edita
 
       {abaAtual === "raca" && <AbaDaRaca ficha={ficha} calc={calc} editavel={editavel} alterar={alterar} />}
       {abaAtual === "habilidades" && (
-        <AbaHabilidades ficha={ficha} calc={calc} />
+        <AbaHabilidades ficha={ficha} calc={calc} pericias={pericias} editavel={editavel} alterar={alterar} />
       )}
       {abaAtual === "geral" && (
         <LayoutFicha

@@ -374,6 +374,6 @@ describe("valor mínimo exigido", () => {
   });
 
   it("perícia que não existe na ficha não alcança", () => {
-    expect(exigenciaDa(hab("GRAU_3", "PERICIA", "Olfato"), f("HUMANO"))).toMatchObject({ valor: 0, alcanca: false });
+    expect(exigenciaDa(hab("GRAU_3", "PERICIA", "Olfato"), f("HUMANO"))).toMatchObject({ valor: null, alcanca: false });
   });
 });

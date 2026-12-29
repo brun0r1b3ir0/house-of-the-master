@@ -18,6 +18,8 @@ export {
   degradar,
   custoPE,
   exigenciaDa,
+  usaClasses,
+  EH_POR_FALHA,
   GRAUS,
   CLASSES,
   HUMANO_COMUM,

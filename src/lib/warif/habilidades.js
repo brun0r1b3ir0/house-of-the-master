@@ -275,12 +275,12 @@ export function calcularHabilidades(pericias, raca, { falhas = [], habilidades =
  * @param {{ grau: string, base: { tipo: "PERICIA"|"ATRIBUTO", nome: string } }} habilidade
  * @param {{ estado: object, raca: string|null, pericias: { nome: string, categoria: string, valor: number }[] }} ficha
  *   pericias = as do calcularFicha
- * @returns {{ valor: number, exige: number, alcanca: boolean }}
+ * @returns {{ valor: number|null, exige: number, alcanca: boolean }}  valor null = a base não existe na ficha
  */
 export function exigenciaDa(habilidade, { estado, raca, pericias }) {
   const { tipo, nome } = habilidade.base ?? {};
   const { pacote } = pacoteRaca(estado, normalizarRaca(raca));
-  let valor = 0;
+  let valor = null;
   if (tipo === "ATRIBUTO") {
     const bonus = Math.max(0, pacote.atributos[nome]?.soma ?? 0);
     valor = pacote.fixos[nome] ?? (estado?.atributos?.[nome] ?? 0) + bonus;
@@ -290,7 +290,7 @@ export function exigenciaDa(habilidade, { estado, raca, pericias }) {
     if (p) valor = p.valor + daCategoria + (pacote.periciasPorNome[normalizarNome(nome)] ?? 0);
   }
   const exige = GRAUS[posicaoDoGrau(habilidade.grau)]?.exige ?? 0;
-  return { valor, exige, alcanca: valor >= exige };
+  return { valor, exige, alcanca: valor !== null && valor >= exige };
 }
 
 // ---------------------------------------------------------------------------

@@ -3,7 +3,7 @@
 
 export const MAXIMO_ITENS = 50;
 export const MAXIMO_NOME = 80;
-export const MAXIMO_DESCRICAO = 2000;
+export const MAXIMO_TEXTO = 2000; // descrição e efeito
 
 /** UUID minúsculo. `randomUUID` só existe em https e localhost; o resto usa getRandomValues. */
 export function novoId() {
@@ -15,19 +15,22 @@ export function novoId() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-const comum = ({ id, nome, grau, descricao }) => ({
+const texto = (t) => String(t ?? "").trim().slice(0, MAXIMO_TEXTO);
+
+const comum = ({ id, nome, grau, descricao, efeito }) => ({
   id: id ?? novoId(),
   nome: String(nome ?? "").trim().slice(0, MAXIMO_NOME).trim(),
   grau,
-  descricao: String(descricao ?? "").slice(0, MAXIMO_DESCRICAO),
+  descricao: texto(descricao),
+  efeito: texto(efeito),
 });
 
-/** @param {{ id?: string, nome: string, grau: string, passiva?: boolean, base: { tipo: "PERICIA"|"ATRIBUTO", nome: string }, descricao?: string }} h */
+/** @param {{ id?: string, nome: string, grau: string, passiva?: boolean, base: { tipo: "PERICIA"|"ATRIBUTO", nome: string }, descricao?: string, efeito?: string }} h */
 export const montarHabilidade = (h) => ({
   ...comum(h),
   passiva: !!h.passiva,
   base: { tipo: h.base.tipo, nome: h.base.nome },
 });
 
-/** @param {{ id?: string, nome: string, grau: string, descricao?: string }} f */
+/** @param {{ id?: string, nome: string, grau: string, descricao?: string, efeito?: string }} f */
 export const montarFalha = (f) => comum(f);
