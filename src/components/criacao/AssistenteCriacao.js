@@ -41,7 +41,7 @@ export default function AssistenteCriacao({ ficha, campanhaId, sistema, voltarPa
   const [salva, setSalva] = useState(inicial); // o que o servidor já tem
   // Os atributos, a profissão e as perícias ficam só na memória até "Concluir criação".
   const [atributos, setAtributos] = useState(() => atributosIniciais(inicial.raca));
-  const [profissao, setProfissao] = useState({ principal: "", secundario: "", pericias: [] });
+  const [profissao, setProfissao] = useState({ principal: "", secundario: "EDU", pericias: [] });
   const [ganhosBrutos, setGanhosBrutos] = useState(SEM_GANHOS);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");

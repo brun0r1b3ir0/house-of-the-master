@@ -60,8 +60,8 @@ function Aba({ aba, ativa, onClick }) {
   );
 }
 
-// PC: abas em linha. Celular e tablet: botão com o nome da aba aberta, preso abaixo do cabeçalho,
-// que abre a lista. Assim nada rola para o lado e dá para trocar de aba no meio da ficha.
+// Presa abaixo do cabeçalho em todas as telas, com um degradê embaixo que indica conteúdo escondido.
+// PC: abas em linha. Celular e tablet: botão com o nome da aba aberta, que abre a lista. Assim nada rola para o lado e dá para trocar de aba no meio da ficha.
 // `onTrocar(destino, evento)`: o evento do clique vai junto para a transição de sangue
 // saber de onde nascer.
 export default function AbasFicha({ raca, ativa, onTrocar }) {
@@ -86,7 +86,11 @@ export default function AbasFicha({ raca, ativa, onTrocar }) {
       aria-label="Seções da ficha"
       onKeyDown={teclas}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setAberta(false)}
-      className="sticky top-(--altura-topo) z-15 -mx-4 border-y border-wi-steel/40 bg-wi-ink md:mx-0 md:border-x lg:static lg:-mx-1 lg:border-x-0 lg:border-t-0 lg:bg-transparent"
+      className={
+        "sticky top-(--altura-topo) z-15 -mx-4 border-y border-wi-steel/40 bg-(--fundo-ficha) md:mx-0 md:border-x lg:-mx-1 lg:border-x-0 lg:border-t-0 " +
+        // Degradê: tem a altura do espaço até o primeiro card, então só aparece quando algo passa por baixo.
+        "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:-z-10 after:h-4 after:bg-linear-to-b after:from-(--fundo-ficha) after:to-transparent"
+      }
     >
       <button
         ref={botao}

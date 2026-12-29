@@ -70,6 +70,7 @@ body {
 /* Altura do cabeçalho da campanha (fixo no topo): o que gruda abaixo dele usa isto. */
 :root {
   --altura-topo: 57px;
+  --fundo-ficha: var(--color-wi-ink); /* fundo da barra de abas da ficha; muda na aba de raça */
 }
 
 @media (width >= 48rem) {
@@ -163,7 +164,8 @@ html[data-acento] {
 /* Aba de raça da ficha: fundo bem escuro, só puxado para o tom da raça,
    com um brilho leve no topo. Sem nome gigante ao fundo. */
 html[data-aba-raca] .fundo-campanha {
-  background-color: color-mix(in srgb, var(--ac-p) 6%, var(--fundo-aba, #0e0a09));
+  --fundo-ficha: color-mix(in srgb, var(--ac-p) 6%, var(--fundo-aba, #0e0a09));
+  background-color: var(--fundo-ficha);
   background-image: radial-gradient(
     ellipse 70% 420px at 55% 0%,
     color-mix(in srgb, var(--ac-p) 30%, transparent),

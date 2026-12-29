@@ -76,10 +76,10 @@ describe("calcularFicha: condições", () => {
     );
     expect(pericia(r, "Furtividade").efetivo).toBe(5); // 20 -10 (precisão) -5 (Exaustão)
     expect(pericia(r, "Escalar").efetivo).toBe(15); // 20 -5 (Exaustão), sem precisão
-    expect(pericia(r, "Lutar (Briga)").efetivo).toBe(15); // 25 -10
-    expect(pericia(r, "Esquivar").efetivo).toBe(15); // inicial 25 (DES digitada), -10
+    expect(pericia(r, "Lutar (Briga)").efetivo).toBe(10); // 25 -10 -5 (Exaustão vale para Combate)
+    expect(pericia(r, "Esquivar").efetivo).toBe(10); // inicial 25 (DES digitada), -10 -5
     expect(pericia(r, "Ocultismo").efetivo).toBe(0); // 5 -15 -5, piso 0
-    expect(pericia(r, "Charme").efetivo).toBe(0); // 15 -15
+    expect(pericia(r, "Charme").efetivo).toBe(0); // 15 -15 -5, piso 0
     expect(pericia(r, "Primórdios").efetivo).toBe(0); // inicial 0, sem modificador
     expect(r.atributos.DES).toBe(30); // 50 -10 -10
   });

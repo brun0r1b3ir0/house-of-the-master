@@ -48,7 +48,7 @@ export default function LayoutFicha({ principal, condicoes }) {
         className={
           "order-first border border-black bg-wi-paper text-wi-ink " +
           "[scrollbar-color:var(--ac-p)_transparent] [scrollbar-width:thin] " +
-          "lg:order-none lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto " +
+          "lg:order-none lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto " +
           (recolhido ? "p-4 lg:overflow-hidden lg:px-0 lg:py-2.5" : "p-4")
         }
       >
