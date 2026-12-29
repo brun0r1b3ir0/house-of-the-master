@@ -17,6 +17,7 @@ export {
   aprimorar,
   degradar,
   custoPE,
+  exigenciaDa,
   GRAUS,
   CLASSES,
   HUMANO_COMUM,

@@ -14,6 +14,7 @@ import {
   custoPE,
   aprimorar,
   degradar,
+  exigenciaDa,
 } from "./habilidades";
 
 // Perícia já calculada, como sai do calcularFicha (valor = base).
@@ -344,5 +345,35 @@ describe("degradar", () => {
   it("não degrada para cima nem em outras raças", () => {
     expect(degradar("GRAU_2", "GRAU_1", { raca: "HUMANO" })).toMatchObject({ pode: false, ehDevolvido: 0 });
     expect(degradar("ESPECIAL", "GRAU_1", { raca: "LOBISOMEM" }).pode).toBe(false);
+  });
+});
+
+describe("valor mínimo exigido", () => {
+  const hab = (grau, tipo, nome) => ({ grau, base: { tipo, nome } });
+  const f = (raca, estado = {}, pericias = []) => ({ raca, estado: { atributos: { FOR: 50, INT: 50 }, ...estado }, pericias });
+  const p = (nome, categoria, valor) => [{ nome, categoria, valor }];
+
+  it("Humano usa o valor da ficha", () => {
+    expect(exigenciaDa(hab("GRAU_1", "PERICIA", "Escalar"), f("HUMANO", {}, p("Escalar", "FISICA", 49)))).toEqual({ valor: 49, exige: 50, alcanca: false });
+    expect(exigenciaDa(hab("GRAU_1", "ATRIBUTO", "INT"), f("HUMANO")).alcanca).toBe(true);
+  });
+
+  it("bônus de raça conta: Vampiro com Escalar 40 alcança Especial", () => {
+    expect(exigenciaDa(hab("ESPECIAL", "PERICIA", "Escalar"), f("VAMPIRO", {}, p("Escalar", "FISICA", 40)))).toEqual({ valor: 60, exige: 60, alcanca: true });
+    expect(exigenciaDa(hab("UNICO", "ATRIBUTO", "FOR"), f("VAMPIRO")).valor).toBe(120);
+  });
+
+  it("Lobisomem: bônus por nome entra", () => {
+    expect(exigenciaDa(hab("GRAU_2", "PERICIA", "Lidar com Animais"), f("LOBISOMEM", {}, p("Lidar com Animais", "MENTAL", 25))).valor).toBe(45);
+  });
+
+  it("Caçador usa o nível da Marca", () => {
+    const rastrear = p("Rastrear", "MENTAL", 40);
+    expect(exigenciaDa(hab("GRAU_1", "PERICIA", "Rastrear"), f("CACADOR", { marca: { nivel: 0 } }, rastrear)).valor).toBe(45);
+    expect(exigenciaDa(hab("GRAU_1", "PERICIA", "Rastrear"), f("CACADOR", { marca: { nivel: 1 } }, rastrear)).valor).toBe(55);
+  });
+
+  it("perícia que não existe na ficha não alcança", () => {
+    expect(exigenciaDa(hab("GRAU_3", "PERICIA", "Olfato"), f("HUMANO"))).toMatchObject({ valor: 0, alcanca: false });
   });
 });

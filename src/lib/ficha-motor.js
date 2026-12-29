@@ -8,7 +8,7 @@
 // Se chegarem edições durante o envio, elas esperam e vão no PATCH seguinte,
 // reaplicadas por cima da resposta do servidor (a tela não "pisca").
 
-import { aplicarOp, aplicarOps, criarFila } from "./ficha-ops";
+import { aplicarOp, aplicarOps, criarFila, itemDeLista } from "./ficha-ops";
 
 export function mensagemDeErro({ status, dados }) {
   const texto = typeof dados === "string" ? dados : dados?.mensagem;
@@ -70,9 +70,24 @@ export function criarMotor({ inicial, enviar, aoMudarFicha, aoMudarStatus, aoErr
     }
   }
 
+  // Habilidade ou Falha criada e removida antes de salvar: o servidor nunca soube dela.
+  // Com um envio em andamento não dá para ter certeza, então a remoção segue normalmente.
+  function nuncaFoiSalvo(campo, valor) {
+    const item = itemDeLista(campo);
+    return !!item && valor === null && !emVoo && !servidor.estado?.[item.lista]?.some((i) => i.id === item.id);
+  }
+
   return {
     alterar(campo, valor) {
       publicar(aplicarOp(atual, campo, valor));
+      if (nuncaFoiSalvo(campo, valor)) {
+        fila.remover(campo);
+        if (fila.tamanho() === 0) {
+          clearTimeout(timer);
+          aoMudarStatus("salvo");
+        }
+        return;
+      }
       fila.adicionar(campo, valor);
       agendar();
     },

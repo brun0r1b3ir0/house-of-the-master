@@ -8,7 +8,7 @@
 
 import { CATEGORIAS, normalizarNome } from "./modificadores";
 import { ehDasCacas } from "./marca";
-import { normalizarRaca, pacoteMarca, pacoteRacaFixo } from "./raca";
+import { normalizarRaca, pacoteMarca, pacoteRaca, pacoteRacaFixo } from "./raca";
 
 // ---------------------------------------------------------------------------
 // Perícia mágica
@@ -262,6 +262,35 @@ export function calcularHabilidades(pericias, raca, { falhas = [], habilidades =
     beneficios: beneficiosDa(classe),
     proxima: proximaClasse(raca, contagem),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Valor mínimo exigido pela Habilidade
+// ---------------------------------------------------------------------------
+
+/**
+ * A perícia ou o atributo base alcança o valor exigido pelo grau?
+ * Conta o valor da ficha MAIS o bônus de raça, em qualquer raça (decidido em 25/12).
+ * Sanidade, Exaustão, Sangria e outros efeitos temporários não entram: regra em aberto.
+ * @param {{ grau: string, base: { tipo: "PERICIA"|"ATRIBUTO", nome: string } }} habilidade
+ * @param {{ estado: object, raca: string|null, pericias: { nome: string, categoria: string, valor: number }[] }} ficha
+ *   pericias = as do calcularFicha
+ * @returns {{ valor: number, exige: number, alcanca: boolean }}
+ */
+export function exigenciaDa(habilidade, { estado, raca, pericias }) {
+  const { tipo, nome } = habilidade.base ?? {};
+  const { pacote } = pacoteRaca(estado, normalizarRaca(raca));
+  let valor = 0;
+  if (tipo === "ATRIBUTO") {
+    const bonus = Math.max(0, pacote.atributos[nome]?.soma ?? 0);
+    valor = pacote.fixos[nome] ?? (estado?.atributos?.[nome] ?? 0) + bonus;
+  } else {
+    const p = (pericias ?? []).find((x) => x.nome === nome);
+    const daCategoria = Math.max(0, pacote.pericias[p?.categoria]?.soma ?? 0);
+    if (p) valor = p.valor + daCategoria + (pacote.periciasPorNome[normalizarNome(nome)] ?? 0);
+  }
+  const exige = GRAUS[posicaoDoGrau(habilidade.grau)]?.exige ?? 0;
+  return { valor, exige, alcanca: valor >= exige };
 }
 
 // ---------------------------------------------------------------------------

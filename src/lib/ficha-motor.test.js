@@ -166,3 +166,37 @@ describe("mensagemDeErro", () => {
     expect(mensagemDeErro({ status: 500, dados: null })).toMatch(/Não foi possível/);
   });
 });
+
+describe("Habilidades e Falhas no autosave", () => {
+  const item = { id: "a", nome: "Tiro", grau: "GRAU_3" };
+
+  it("criar e remover antes de salvar não envia nada e volta a Salvo", async () => {
+    const t = montar();
+    t.motor.alterar("habilidades.a", item);
+    t.motor.alterar("habilidades.a", null);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(t.enviar).not.toHaveBeenCalled();
+    expect(t.ficha().estado.habilidades).toEqual([]);
+    expect(t.estados.at(-1)).toBe("salvo");
+  });
+
+  it("criar e remover não derruba outras alterações pendentes", async () => {
+    const t = montar();
+    t.motor.alterar("atuais.PV", 5);
+    t.motor.alterar("habilidades.a", item);
+    t.motor.alterar("habilidades.a", null);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(t.chamadas).toEqual([[{ campo: "atuais.PV", valor: 5 }]]);
+  });
+
+  it("remover um item que o servidor já tem envia null", async () => {
+    const salvo = base();
+    salvo.estado.habilidades = [item];
+    const t = montar({ responder: () => ({ status: 200, dados: salvo }) });
+    t.motor.alterar("habilidades.a", item);
+    await vi.advanceTimersByTimeAsync(600);
+    t.motor.alterar("habilidades.a", null);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(t.chamadas[1]).toEqual([{ campo: "habilidades.a", valor: null }]);
+  });
+});
