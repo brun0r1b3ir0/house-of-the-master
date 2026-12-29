@@ -18,28 +18,28 @@ describe("Exaustão", () => {
     expect(pacoteExaustao(0)).toEqual(pacoteVazio());
   });
 
-  it("1 ponto (ímpar): CON -5, DES -10, Física -5, Mental -5", () => {
+  it("1 ponto (ímpar): CON -5, DES -10, todas as perícias -5", () => {
     const p = pacoteExaustao(1);
     expect(attrs(p)).toMatchObject({ FOR: 0, CON: -5, DES: -10, APA: 0 });
-    expect(per(p)).toEqual({ FISICA: -5, COMBATE: 0, MENTAL: -5, INTERPESSOAL: 0 });
+    expect(per(p)).toEqual({ FISICA: -5, COMBATE: -5, MENTAL: -5, INTERPESSOAL: -5 });
   });
 
   it("2 pontos: soma ímpar + par", () => {
     expect(attrs(pacoteExaustao(2))).toMatchObject({ FOR: -10, CON: -15, DES: -20, APA: -10 });
   });
 
-  it("3 pontos (2 ímpares + 1 par): Interpessoal NÃO é afetada", () => {
+  it("3 pontos (2 ímpares + 1 par): -15 em todas as perícias", () => {
     const p = pacoteExaustao(3);
     expect(attrs(p)).toMatchObject({ FOR: -10, CON: -20, DES: -30, APA: -10 });
-    expect(per(p)).toEqual({ FISICA: -15, COMBATE: 0, MENTAL: -15, INTERPESSOAL: 0 });
+    expect(per(p)).toEqual({ FISICA: -15, COMBATE: -15, MENTAL: -15, INTERPESSOAL: -15 });
   });
 });
 
 describe("Fome", () => {
-  it("3 pontos: FOR -15, DES -15, CON -5, Física -5", () => {
+  it("3 pontos: FOR -15, DES -15, CON -5, Física e Combate -5", () => {
     const p = pacoteFome(3);
     expect(attrs(p)).toMatchObject({ FOR: -15, CON: -5, DES: -15 });
-    expect(per(p).FISICA).toBe(-5);
+    expect(per(p)).toEqual({ FISICA: -5, COMBATE: -5, MENTAL: 0, INTERPESSOAL: 0 });
   });
 });
 
@@ -50,10 +50,10 @@ describe("Sede", () => {
     expect(per(p)).toEqual({ FISICA: 0, COMBATE: 0, MENTAL: 0, INTERPESSOAL: 0 });
   });
 
-  it("2 pontos: CON -10, INT -10, Física -5, Mental -5, Interpessoal intacta", () => {
+  it("2 pontos: CON -10, INT -10, todas as perícias -5", () => {
     const p = pacoteSede(2);
     expect(attrs(p)).toMatchObject({ CON: -10, INT: -10 });
-    expect(per(p)).toEqual({ FISICA: -5, COMBATE: 0, MENTAL: -5, INTERPESSOAL: 0 });
+    expect(per(p)).toEqual({ FISICA: -5, COMBATE: -5, MENTAL: -5, INTERPESSOAL: -5 });
   });
 });
 
@@ -148,7 +148,7 @@ describe("pacoteCondicoesClassicas", () => {
     });
     expect(attrs(p)).toMatchObject({ DES: -20, CON: -5, APA: -5, POD: -5 });
     expect(per(p).MENTAL).toBe(-20); // -15 do estágio + -5 da exaustão
-    expect(per(p).INTERPESSOAL).toBe(-15); // só o estágio
+    expect(per(p).INTERPESSOAL).toBe(-20); // -15 do estágio + -5 da exaustão
   });
 
   it("a perda permanente de TAM NÃO desconta do efetivo: ela já está no valor digitado", () => {

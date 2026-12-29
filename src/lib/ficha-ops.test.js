@@ -109,3 +109,39 @@ describe("criarFila", () => {
     expect(fila.tamanho()).toBe(0);
   });
 });
+
+describe("Habilidades e Falhas (listas)", () => {
+  const h = (id, nome) => ({ id, nome, grau: "GRAU_3", passiva: false, base: { tipo: "ATRIBUTO", nome: "FOR" }, descricao: "" });
+  const comLista = () => {
+    const f = ficha();
+    f.estado.habilidades = [h("a", "Um"), h("b", "Dois")];
+    f.estado.falhas = [];
+    return f;
+  };
+
+  it("item novo vai para o fim e a lista continua sendo lista", () => {
+    const lista = aplicarOp(comLista(), "habilidades.c", h("c", "Três")).estado.habilidades;
+    expect(Array.isArray(lista)).toBe(true);
+    expect(lista.map((i) => i.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("editar mantém a posição; null remove", () => {
+    const editada = aplicarOp(comLista(), "habilidades.a", h("a", "Outro"));
+    expect(editada.estado.habilidades.map((i) => i.nome)).toEqual(["Outro", "Dois"]);
+    expect(aplicarOp(editada, "habilidades.a", null).estado.habilidades.map((i) => i.id)).toEqual(["b"]);
+  });
+
+  it("não altera a original e funciona se a lista ainda não existir", () => {
+    const original = comLista();
+    aplicarOp(original, "habilidades.a", null);
+    expect(original.estado.habilidades).toHaveLength(2);
+    expect(aplicarOp(ficha(), "falhas.x", { id: "x", nome: "Medo" }).estado.falhas).toEqual([{ id: "x", nome: "Medo" }]);
+  });
+
+  it("lista cheia: remover e depois adicionar vai nessa ordem no PATCH", () => {
+    const fila = criarFila();
+    fila.adicionar("habilidades.a", null);
+    fila.adicionar("habilidades.z", h("z", "Nova"));
+    expect(fila.tirarLote().map((o) => o.campo)).toEqual(["habilidades.a", "habilidades.z"]);
+  });
+});

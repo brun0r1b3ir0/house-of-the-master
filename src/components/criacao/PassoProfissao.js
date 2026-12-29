@@ -59,7 +59,7 @@ export default function PassoProfissao({ profissao, onChange, atributos, catalog
             <Seletor
               rotulo="2º atributo"
               valor={secundario}
-              opcoes={opcoesDe(SELETOR_SECUNDARIO)}
+              opcoes={opcoesDe(SELETOR_SECUNDARIO).slice(1)}
               onEscolher={(v) => onChange({ ...profissao, secundario: v })}
             />
           </div>
@@ -72,11 +72,11 @@ export default function PassoProfissao({ profissao, onChange, atributos, catalog
               <b className="text-base text-[var(--ac-p)]">{pontos}</b> pontos
             </>
           ) : (
-            <span className="text-wi-graphite">Escolha os dois atributos para ver os pontos.</span>
+            <span className="text-wi-graphite">Escolha o 1º atributo para ver os pontos.</span>
           )}
         </p>
         <small className="block text-xs text-wi-graphite">
-          Quer EDU × 4 ou INT × 4? Escolha o mesmo atributo nos dois campos.
+          Quer EDU × 4? Escolha EDU também no 1º atributo.
         </small>
       </Card>
 

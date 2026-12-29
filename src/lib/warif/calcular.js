@@ -11,6 +11,7 @@ import { calcularEfeitos, atributosEfetivos } from "./efeitos";
 import { calcularDerivados } from "./derivados";
 import { periciaEfetiva, periciaEhMagica, valorInicialPericia } from "./pericias";
 import { perdaPermanenteTamDesejada } from "./condicoes";
+import { nivelDaMarca } from "./marca";
 import { normalizarRaca } from "./raca";
 import { calcularHabilidades, ehMelhorDoMundo } from "./habilidades";
 
@@ -48,11 +49,12 @@ export function calcularFicha(ficha, sistema) {
   // Melhor do Mundo só marca a perícia (Privilegiado é informação para a tela); nenhum número muda.
   for (const p of pericias) p.melhorDoMundo = ehMelhorDoMundo(p);
 
-  // EH, Melhor do Mundo e Classe humana. A classe dá bônus no PE máximo.
+  // EH, Melhor do Mundo e Classe (Humano e Caçador). A classe dá bônus no PE máximo.
   const habilidades = calcularHabilidades(pericias, raca, {
     falhas: estado.falhas ?? [],
     habilidades: estado.habilidades ?? [],
     cacas: estado.abates,
+    nivelMarca: nivelDaMarca(estado),
   });
   const derivados = calcularDerivados(estado, raca, efeitos, atributos, habilidades.beneficios?.bonusPE ?? 0);
 

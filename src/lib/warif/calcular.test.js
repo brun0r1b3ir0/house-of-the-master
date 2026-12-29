@@ -76,10 +76,10 @@ describe("calcularFicha: condições", () => {
     );
     expect(pericia(r, "Furtividade").efetivo).toBe(5); // 20 -10 (precisão) -5 (Exaustão)
     expect(pericia(r, "Escalar").efetivo).toBe(15); // 20 -5 (Exaustão), sem precisão
-    expect(pericia(r, "Lutar (Briga)").efetivo).toBe(15); // 25 -10
-    expect(pericia(r, "Esquivar").efetivo).toBe(15); // inicial 25 (DES digitada), -10
+    expect(pericia(r, "Lutar (Briga)").efetivo).toBe(10); // 25 -10 -5 (Exaustão vale para Combate)
+    expect(pericia(r, "Esquivar").efetivo).toBe(10); // inicial 25 (DES digitada), -10 -5
     expect(pericia(r, "Ocultismo").efetivo).toBe(0); // 5 -15 -5, piso 0
-    expect(pericia(r, "Charme").efetivo).toBe(0); // 15 -15
+    expect(pericia(r, "Charme").efetivo).toBe(0); // 15 -15 -5, piso 0
     expect(pericia(r, "Primórdios").efetivo).toBe(0); // inicial 0, sem modificador
     expect(r.atributos.DES).toBe(30); // 50 -10 -10
   });
@@ -254,6 +254,20 @@ describe("calcularFicha: habilidades, Melhor do Mundo e classe", () => {
     expect(r.habilidades.eh.total).toBe(29);
     expect(r.habilidades.classe.chave).toBe("PERITO");
     expect(r.derivados.PE).toBe(12);
+  });
+
+  it("Caçador: a Classe usa o nível da Marca e as caçadas, e aumenta o PE máximo", () => {
+    const cacador = (nivel) =>
+      calcularFicha(
+        ficha({ raca: "CACADOR", estado: { marca: { nivel }, abates: { vampiros: 3 } }, extras: extras(12, 36) }),
+        sistema,
+      );
+    const antes = cacador(0); // 36 + 5 = 41: nenhuma perícia chega a 50
+    expect(antes.habilidades.classe.nome).toBe("Sem Classe");
+    expect(antes.derivados.PE).toBe(10); // (INT 50 + CON 50) / 10
+    const depois = cacador(1); // 36 + 15 = 51 em 12 perícias e 21 EH
+    expect(depois.habilidades.classe.chave).toBe("PROFISSIONAL");
+    expect(depois.derivados.PE).toBe(12); // (INT 60 + CON 55) / 10 = 11, +1 da Classe
   });
 
   it("humano Extraordinário: PE máximo 10 + 5 e perícias marcadas como Melhor do Mundo", () => {

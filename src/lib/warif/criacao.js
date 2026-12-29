@@ -105,9 +105,9 @@ export function atributosAoTrocarRaca(attrs, racaAntiga, racaNova) {
 // Profissão e perícias
 // ---------------------------------------------------------------------------
 
-/** Atributos que definem a profissão: o 1º seletor aceita estes cinco, o 2º só EDU ou INT. */
+/** Atributos que definem a profissão: o 1º seletor aceita estes cinco, o 2º é sempre EDU. */
 export const SELETOR_PRINCIPAL = ["FOR", "DES", "APA", "EDU", "INT"];
-export const SELETOR_SECUNDARIO = ["EDU", "INT"];
+export const SELETOR_SECUNDARIO = ["EDU"];
 export const QTD_PERICIAS_PROFISSAO = 7;
 
 /** Perícias que só algumas raças podem ter. Hoje só o Olfato (Lobisomem). */
@@ -142,7 +142,7 @@ export function valorParaProfissao(attrs, chave, raca) {
   return attrs?.[chave] ?? 0;
 }
 
-/** (seletor 1 × 2) + (seletor 2 × 2), com os valores DIGITADOS. EDU+EDU = EDU×4, INT+INT = INT×4. */
+/** (seletor 1 × 2) + (seletor 2 × 2), com os valores DIGITADOS. EDU+EDU = EDU×4. */
 export function pontosProfissao(attrs, principal, secundario, raca) {
   if (!SELETOR_PRINCIPAL.includes(principal) || !SELETOR_SECUNDARIO.includes(secundario)) return 0;
   return valorParaProfissao(attrs, principal, raca) * 2 + valorParaProfissao(attrs, secundario, raca) * 2;
@@ -157,7 +157,7 @@ export function pontosInteresse(attrs) {
 export function validarProfissao({ principal, secundario, pericias }, catalogo, raca) {
   const erros = [];
   if (!SELETOR_PRINCIPAL.includes(principal)) erros.push("Escolha o primeiro atributo da profissão.");
-  if (!SELETOR_SECUNDARIO.includes(secundario)) erros.push("Escolha o segundo atributo da profissão (EDU ou INT).");
+  if (!SELETOR_SECUNDARIO.includes(secundario)) erros.push("Escolha o segundo atributo da profissão (EDU).");
 
   const escolhidas = pericias ?? [];
   if (new Set(escolhidas).size !== escolhidas.length) erros.push("Há perícias repetidas.");

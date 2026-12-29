@@ -16,6 +16,11 @@ export default function AcentoDaPagina({ t, p, abaNome = null }) {
       el.dataset.abaRaca = "";
       // O fundo base da aba é quente (sangue); o Caçador usa um preto frio.
       if (abaNome === "A Marca") el.style.setProperty("--fundo-aba", "#0a0b0c");
+      // Humano: a cor de papel dele é quase preta, então o brilho usa o tom de osso.
+      if (abaNome === "Habilidades") {
+        el.style.setProperty("--fundo-aba", "#11100e");
+        el.style.setProperty("--brilho-aba", `color-mix(in srgb, ${t} 17%, transparent)`);
+      }
       el.style.setProperty("--aba-nome", JSON.stringify(abaNome));
     }
     return () => {
@@ -23,6 +28,7 @@ export default function AcentoDaPagina({ t, p, abaNome = null }) {
       delete el.dataset.abaRaca;
       el.style.removeProperty("--aba-nome");
       el.style.removeProperty("--fundo-aba");
+      el.style.removeProperty("--brilho-aba");
       el.style.removeProperty("--ac-t");
       el.style.removeProperty("--ac-p");
     };

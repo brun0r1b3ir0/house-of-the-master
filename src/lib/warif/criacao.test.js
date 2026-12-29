@@ -149,16 +149,16 @@ describe("criação: pontos", () => {
 
   it("profissão = seletor 1 × 2 + seletor 2 × 2", () => {
     expect(pontosProfissao(a, "DES", "EDU")).toBe(62 * 2 + 55 * 2);
-    expect(pontosProfissao(a, "FOR", "INT")).toBe(40 * 2 + 70 * 2);
+    expect(pontosProfissao(a, "INT", "EDU")).toBe(70 * 2 + 55 * 2); // INT continua valendo no 1º
   });
 
-  it("EDU×4 e INT×4 saem de repetir o atributo nos dois seletores", () => {
+  it("EDU×4 sai de repetir EDU nos dois seletores", () => {
     expect(pontosProfissao(a, "EDU", "EDU")).toBe(55 * 4);
-    expect(pontosProfissao(a, "INT", "INT")).toBe(70 * 4);
   });
 
   it("seletor inválido ou vazio vale zero", () => {
-    expect(pontosProfissao(a, "DES", "DES")).toBe(0); // 2º seletor só EDU ou INT
+    expect(pontosProfissao(a, "DES", "DES")).toBe(0); // 2º seletor só EDU
+    expect(pontosProfissao(a, "FOR", "INT")).toBe(0);
     expect(pontosProfissao(a, "", "EDU")).toBe(0);
     expect(pontosProfissao(a, "FOR", null)).toBe(0);
     expect(pontosProfissao(a, "POD", "EDU")).toBe(0); // POD não é opção do 1º seletor
@@ -175,6 +175,11 @@ describe("criação: validar profissão", () => {
 
   it("escolha completa é válida", () => {
     expect(validarProfissao(ok, catalogo, "HUMANO")).toEqual({ ok: true, erros: [] });
+  });
+
+  it("INT não pode ser o segundo atributo", () => {
+    const v = validarProfissao({ ...ok, secundario: "INT" }, catalogo, "HUMANO");
+    expect(v.erros).toEqual(["Escolha o segundo atributo da profissão (EDU)."]);
   });
 
   it("exige os dois seletores", () => {
@@ -411,7 +416,7 @@ describe("criação: vampiro", () => {
     expect(valorParaProfissao(completo, "FOR", "HUMANO")).toBe(120);
     // 57,5 × 2 + EDU 45 × 2 = 115 + 90
     expect(pontosProfissao(completo, "FOR", "EDU", V)).toBe(205);
-    expect(pontosProfissao(completo, "DES", "INT", V)).toBe(235);
+    expect(pontosProfissao(completo, "INT", "EDU", V)).toBe(210); // INT 60 × 2 + EDU 45 × 2
     // APA não é fixo: segue o valor digitado
     expect(pontosProfissao(completo, "APA", "EDU", V)).toBe(210);
     // sem a raça, conta o 120 digitado

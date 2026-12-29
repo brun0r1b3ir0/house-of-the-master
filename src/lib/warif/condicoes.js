@@ -4,24 +4,27 @@
 import { pacote, empilharImparPar, somarPacotes } from "./modificadores";
 import { pacoteSanidade } from "./sanidade";
 
+// "Todas as perícias" nas regras = as quatro categorias, listadas uma a uma (sem propagação).
+const todasAsPericias = (soma) => ({ FISICA: soma, COMBATE: soma, MENTAL: soma, INTERPESSOAL: soma });
+
 export function pacoteExaustao(n) {
-  const impar = pacote({ atributos: { CON: -5, DES: -10 }, pericias: { FISICA: -5, MENTAL: -5 } });
+  const impar = pacote({ atributos: { CON: -5, DES: -10 }, pericias: todasAsPericias(-5) });
   const par = pacote({
     atributos: { FOR: -10, CON: -10, DES: -10, APA: -10 },
-    pericias: { FISICA: -5, MENTAL: -5 },
+    pericias: todasAsPericias(-5),
   });
   return empilharImparPar(n, impar, par);
 }
 
 export function pacoteFome(n) {
   const impar = pacote({ atributos: { FOR: -5, DES: -5 } });
-  const par = pacote({ atributos: { FOR: -5, CON: -5, DES: -5 }, pericias: { FISICA: -5 } });
+  const par = pacote({ atributos: { FOR: -5, CON: -5, DES: -5 }, pericias: { FISICA: -5, COMBATE: -5 } });
   return empilharImparPar(n, impar, par);
 }
 
 export function pacoteSede(n) {
   const impar = pacote({ atributos: { CON: -5, INT: -5 } });
-  const par = pacote({ atributos: { CON: -5, INT: -5 }, pericias: { FISICA: -5, MENTAL: -5 } });
+  const par = pacote({ atributos: { CON: -5, INT: -5 }, pericias: todasAsPericias(-5) });
   return empilharImparPar(n, impar, par);
 }
 

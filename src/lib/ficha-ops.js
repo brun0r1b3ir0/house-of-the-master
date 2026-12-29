@@ -6,6 +6,8 @@
 
 const RAIZ = new Set(["nome", "ocupacao", "raca"]);
 const REMOVE_QUANDO_NULO = new Set(["overrides", "regenOverrides"]);
+// Listas alteradas item por item: "habilidades.<id>" leva o item inteiro, ou null para remover.
+const ITEM_DE_LISTA = /^(habilidades|falhas)\.([^.]+)$/;
 const GANHO_DE_PERICIA = /^pericias\.(.+)\.ganho$/;
 
 function definir(objeto, caminho, valor, remover) {
@@ -20,6 +22,19 @@ function definir(objeto, caminho, valor, remover) {
   return copia;
 }
 
+/** Campo "habilidades.<id>" → { lista, id }; outros campos → null. */
+export function itemDeLista(campo) {
+  const m = ITEM_DE_LISTA.exec(campo);
+  return m && { lista: m[1], id: m[2] };
+}
+
+// Mesma regra do servidor: editar mantém a posição, item novo vai para o fim.
+function aplicarItem(lista, id, valor) {
+  if (valor === null) return lista.filter((i) => i.id !== id);
+  const novo = { ...valor, id };
+  return lista.some((i) => i.id === id) ? lista.map((i) => (i.id === id ? novo : i)) : [...lista, novo];
+}
+
 /** Devolve uma NOVA ficha com a operação aplicada. Não altera a original. */
 export function aplicarOp(ficha, campo, valor) {
   if (RAIZ.has(campo)) return { ...ficha, [campo]: valor };
@@ -31,6 +46,12 @@ export function aplicarOp(ficha, campo, valor) {
       ...ficha,
       pericias: (ficha.pericias ?? []).map((p) => (p.nome === nome ? { ...p, ganho: valor } : p)),
     };
+  }
+
+  const item = itemDeLista(campo);
+  if (item) {
+    const estado = ficha.estado ?? {};
+    return { ...ficha, estado: { ...estado, [item.lista]: aplicarItem(estado[item.lista] ?? [], item.id, valor) } };
   }
 
   const caminho = campo.split(".");
@@ -65,6 +86,9 @@ export function criarFila() {
       }
       for (const { campo } of lote) mapa.delete(campo);
       return lote;
+    },
+    remover(campo) {
+      mapa.delete(campo);
     },
     limpar() {
       mapa.clear();

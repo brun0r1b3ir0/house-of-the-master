@@ -70,6 +70,7 @@ body {
 /* Altura do cabeçalho da campanha (fixo no topo): o que gruda abaixo dele usa isto. */
 :root {
   --altura-topo: 57px;
+  --fundo-ficha: var(--color-wi-ink); /* fundo da barra de abas da ficha; muda na aba de raça */
 }
 
 @media (width >= 48rem) {
@@ -163,10 +164,11 @@ html[data-acento] {
 /* Aba de raça da ficha: fundo bem escuro, só puxado para o tom da raça,
    com um brilho leve no topo. Sem nome gigante ao fundo. */
 html[data-aba-raca] .fundo-campanha {
-  background-color: color-mix(in srgb, var(--ac-p) 6%, var(--fundo-aba, #0e0a09));
+  --fundo-ficha: color-mix(in srgb, var(--ac-p) 6%, var(--fundo-aba, #0e0a09));
+  background-color: var(--fundo-ficha);
   background-image: radial-gradient(
     ellipse 70% 420px at 55% 0%,
-    color-mix(in srgb, var(--ac-p) 30%, transparent),
+    var(--brilho-aba, color-mix(in srgb, var(--ac-p) 30%, transparent)),
     transparent 70%
   );
 }
@@ -269,7 +271,37 @@ html[data-acento] ::selection {
   to { stroke-dashoffset: 0; }
 }
 
+/* ===== Transição da digital (TransicaoDigital.js) =====
+   O recorte é redondo e começa no ponto tocado: primeiro o dedo encosta, depois a tinta se espalha. */
+.digital-camada {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--ac-t) 88%, #121110);
+  color: #1c1b19;
+  animation:
+    digital-cresce 0.85s linear both,
+    sangue-some 0.6s ease 1.05s forwards;
+}
+.digital-linhas {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 260vmax;
+  height: 260vmax;
+  margin: -130vmax 0 0 -130vmax;
+}
+@keyframes digital-cresce {
+  0% { clip-path: circle(0 at var(--x) var(--y)); animation-timing-function: ease-out; }
+  22% { clip-path: circle(9vmax at var(--x) var(--y)); }
+  34% { clip-path: circle(10vmax at var(--x) var(--y)); animation-timing-function: cubic-bezier(0.5, 0, 0.35, 1); }
+  100% { clip-path: circle(125vmax at var(--x) var(--y)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .digital-camada,
   .marca-camada,
   .sangue-camada { display: none; }
   .fundo-campanha { transition: none; }
